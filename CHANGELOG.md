@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-11-30)
 
 From the figures of the first real trial, whose diagrams printed text at sizes from 3 to 7.4 pt, gave one color a meaning in some figures and none in others, and called one kind of diagram by two names.
 
