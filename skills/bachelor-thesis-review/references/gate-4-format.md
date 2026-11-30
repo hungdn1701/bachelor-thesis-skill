@@ -28,6 +28,24 @@ Open the report by naming the basis and its status. A profile is not an official
 | Headings use real heading styles, so the table of contents can update | Script reports heading structure in `.docx` |
 | Markdown symbols or draft marks left in the document | Script |
 
+## Figures
+
+The basis for figures is `docs/figures.md`, if the student has one. Without it, judge the figures against each other, and suggest that the student settle conventions there.
+
+Look at each figure as it prints: open the PDF at 100% zoom, or render its pages. With no PDF, open the image files, and compare their width in pixels with the width the source inserts them at. The script reports images shrunk by very different amounts: when drawn with one text size, their text prints at sizes as different as the shrinking.
+
+| Check | Finding |
+|---|---|
+| Each figure shows what the evidence holds: components, tables and calls that exist in the code and are enabled in the configuration, and chart values that match the data | `high`, reported under gate 1, even when only the figures were asked about |
+| Text in each figure is readable on paper: not far below the body size, and not below the size the conventions set (about 8 pt is common practice) | `medium` when text cannot be read at print size; otherwise `low` |
+| Figures of one kind have about the same text size | `medium` when one prints text twice the size of another. Name the cause when visible, usually a large drawing shrunk to fit |
+| A color means the same in every figure, and a legend or the text says what it means | `medium` when one color carries a meaning in one figure and none, or another, in the next |
+| Figures of one kind share one notation and one look: shapes, stereotype marks (« » or << >>), arrows, font | `low` for one figure; `medium` when styles are mixed throughout |
+| Each drawn figure has a source the student can edit and rebuild | `low` for an image with no source in the project |
+| Screenshots are cropped to what the text discusses, readable, and free of personal data, keys and internal addresses | `medium` for data that should not be shown |
+
+Labels and the names of figure kinds in captions are terms: check them in gate 5. Credit for a borrowed figure belongs to gate 1.
+
 ## Limits
 
 - Say what you checked and how. If you could only read the file structure, say the file should also be opened in its own editor, because display can differ.

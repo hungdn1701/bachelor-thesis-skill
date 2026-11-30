@@ -209,7 +209,7 @@ class Files(unittest.TestCase):
     def test_style_terms_have_every_group_for_each_language(self):
         terms = json.loads(read("skills", "bachelor-thesis-review", "data", "style-terms.json"))
         for language in ("vi", "en"):
-            self.assertEqual(sorted(terms[language]), ["absolute", "chat", "hype", "slop", "tool"])
+            self.assertEqual(sorted(terms[language]), ["absolute", "chat", "figure_kinds", "hype", "slop", "tool"])
 
     def test_scenarios_name_existing_skills(self):
         data = json.loads(read("evals", "scenarios.json"))

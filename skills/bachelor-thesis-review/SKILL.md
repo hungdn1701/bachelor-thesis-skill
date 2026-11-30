@@ -6,7 +6,7 @@ compatibility: Needs to read files in the student's project folder and write the
 metadata:
   author: Hung N. Dang
   source: https://github.com/hungdn1701/bachelor-thesis-skill
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # Bachelor Thesis Review
@@ -73,7 +73,7 @@ Paths under `references/`, `assets/`, `profiles/`, `scripts/` and `data/` are in
 
 ## Red flags
 
-Stop if you are about to: edit or delete anything in the thesis; write a pass or fail; fill in the student's column; state that the format complies; report a script hit you have not read in context; sign for the student.
+Stop if you are about to: edit or delete anything in the thesis; write a pass or fail; fill in the student's column; state that the format complies; report a script hit you have not read in context; repeat a secret's value instead of masking it; sign for the student.
 
 ## Done when
 

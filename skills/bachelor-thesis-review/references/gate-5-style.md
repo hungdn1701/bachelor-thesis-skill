@@ -25,7 +25,7 @@ Words such as *vượt trội, đột phá, tối ưu, toàn diện, mạnh mẽ
 
 ## Terms across the thesis (`medium`)
 
-Build a list of the thesis's key terms: from `docs/terms.md` if it exists, otherwise from definitions, the abbreviation list and the headings. Then look for each concept under other names, in the text, table headers and figure labels; read a figure's source or the image when its labels are text you can reach. Report each concept that has two names, with every location, and suggest the name already used most, or the one in `docs/terms.md`. In a group thesis, check across the parts of different writers. A partial review checks only its own scope: say so.
+Build a list of the thesis's key terms: from `docs/terms.md` if it exists, otherwise from definitions, the abbreviation list and the headings. Then look for each concept under other names, in the text, table headers and figure labels; read a figure's source or the image when its labels are text you can reach. Report each concept that has two names, with every location, and suggest the name already used most, or the one in `docs/terms.md`. The kinds of figures count too: "Sơ đồ thực thể liên kết" in one caption and "Sơ đồ quan hệ thực thể" in another name one kind twice; the script lists such pairs, and `docs/figures.md`, if it exists, holds the chosen name. In a group thesis, check across the parts of different writers. A partial review checks only its own scope: say so.
 
 ## Patterns (`low`)
 

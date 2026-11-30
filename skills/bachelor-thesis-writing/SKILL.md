@@ -6,7 +6,7 @@ compatibility: Needs to read and write files in the student's project folder.
 metadata:
   author: Hung N. Dang
   source: https://github.com/hungdn1701/bachelor-thesis-skill
-  version: "0.3.1"
+  version: "0.4.0"
 ---
 
 # Bachelor Thesis Writing
@@ -35,6 +35,7 @@ Paths under `references/`, `assets/` and `profiles/` are inside this skill's fol
 | Setup | Ask the school, choose a profile, create the project files | `references/setup.md` |
 | Start | Follow `docs/plan.md` if it exists. Otherwise list available evidence and gaps before the first draft, and suggest `bachelor-thesis-planning` | `references/evidence.md`, `references/structure-build.md` or `references/structure-research.md` |
 | Write | Write a section, a chapter as a run, or the whole thesis | `references/drafting.md`, `references/write-auto.md`, `references/write-all.md` |
+| Figures | Settle `docs/figures.md`, then draw every figure by it | `references/figures.md` |
 | Review | Suggest `bachelor-thesis-review` in a new session | |
 
 Close with: the text, sources used, `[MISSING]` items, new `claims.csv` rows, the `ai-log.md` row and the rows still waiting for the student, the page count against the limit when the project has one, and three questions for each section that the student should be able to answer at the defense.
@@ -61,7 +62,7 @@ Keep the reply focused. Do not repeat the full audit after the first draft. Name
 
 ## Red flags
 
-Stop if you are about to: write several sections with no clear yes; write an assessment or conclusion the student has not reasoned; put a number in the thesis with no `claims.csv` row; interpret a label or formula without reading the code behind it; report results you generated as the student's; act on a live system without its owner's consent; fill in the last column of `ai-log.md` or the `verified` column; write in `docs/sign-off.md`; merge, tag or send a version no signed row covers; assume a school.
+Stop if you are about to: write several sections with no clear yes; write an assessment or conclusion the student has not reasoned; put a number in the thesis with no `claims.csv` row; interpret a label or formula without reading the code behind it; draw a figure against `docs/figures.md`; report results you generated as the student's; act on a live system without its owner's consent; fill in the last column of `ai-log.md` or the `verified` column; write in `docs/sign-off.md`; merge, tag or send a version no signed row covers; assume a school.
 
 ## Done when
 

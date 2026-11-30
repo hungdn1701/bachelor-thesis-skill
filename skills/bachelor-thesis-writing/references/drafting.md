@@ -16,7 +16,7 @@
 - Report failed tests and negative results. Leaving them out misleads the reader.
 - Separate what was measured from what it may mean. Use "suggests" or "is consistent with" unless a mechanism was tested.
 - Use one term per concept across the whole thesis, in the text, tables and figure labels. Define each abbreviation at first use.
-- Introduce each figure and table in the text before it appears, and interpret it afterwards.
+- Introduce each figure and table in the text before it appears, and interpret it afterwards. Draw figures as `references/figures.md` describes.
 - Refer to sections, figures and tables through the format's cross-references, not typed numbers, so a renumbering cannot leave them wrong.
 - Describe and draw only what the version described actually runs. Code that is present but disabled, or replaced, is not part of the system.
 - Do not paste large blocks of code. Explain the decision and show only the lines needed.

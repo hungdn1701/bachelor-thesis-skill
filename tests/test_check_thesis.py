@@ -322,6 +322,187 @@ class FormatGate(unittest.TestCase):
         self.assertTrue(has(findings, "Calibri"))
 
 
+def png(width, height=100):
+    """The signature and header of a PNG, which is all the checker reads."""
+    header = width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, 2, 0, 0, 0])
+    chunk = b"IHDR" + header
+    return b"\x89PNG\r\n\x1a\n" + len(header).to_bytes(4, "big") + chunk + zlib.crc32(chunk).to_bytes(4, "big")
+
+
+def jpeg(width, height=100):
+    app0 = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    sof0 = b"\xff\xc0\x00\x11\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\x03" + b"\x01\x22\x00" * 3
+    return b"\xff\xd8" + app0 + sof0 + b"\xff\xd9"
+
+
+def write_bytes(root, rel, data):
+    path = os.path.join(root, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as handle:
+        handle.write(data)
+
+
+class Figures(unittest.TestCase):
+    def workspace(self, source, text, images, **kwargs):
+        ws = Workspace(None, **kwargs)
+        self.addCleanup(ws.close)
+        write(ws.root, source, text)
+        for rel, data in images.items():
+            write_bytes(ws.root, rel, data)
+        with open(os.path.join(ws.root, ".thesis", "config.json"), encoding="utf-8") as handle:
+            config = json.load(handle)
+        config["sources"] = [source]
+        write(ws.root, ".thesis/config.json", json.dumps(config))
+        return ws
+
+    def scale_findings(self, ws):
+        return [f for f in ws.findings() if "thu nhỏ" in f.message]
+
+    def test_images_shrunk_by_very_different_amounts_are_reported(self):
+        text = "".join(f'#figure(image("/fig/{name}.png", width: 100%), caption: [Hình {name}])\n' for name in "abc")
+        ws = self.workspace("thesis/main.typ", text, {"fig/a.png": png(3000), "fig/b.png": png(1000), "fig/c.png": png(1000)})
+        findings = self.scale_findings(ws)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("3.0", findings[0].message)
+        self.assertIn("a.png", findings[0].message)
+        self.assertEqual(findings[0].gate, "format")
+
+    def test_images_at_similar_scale_are_not_reported(self):
+        text = "".join(f'#figure(image("/fig/{name}.png", width: 80%), caption: [Hình])\n' for name in "abc")
+        ws = self.workspace("thesis/main.typ", text, {"fig/a.png": png(1300), "fig/b.png": png(1000), "fig/c.png": png(1100)})
+        self.assertEqual(self.scale_findings(ws), [])
+
+    def test_a_logo_outside_any_figure_is_not_compared(self):
+        text = '#image("/fig/logo.png", width: 4cm)\n' + "".join(
+            f'#figure(\n  image("/fig/{name}.png", width: 100%),\n  caption: [Hình],\n)\n' for name in "abc"
+        )
+        images = {"fig/logo.png": png(5000), "fig/a.png": png(1000), "fig/b.png": png(1000), "fig/c.png": png(1000)}
+        self.assertEqual(self.scale_findings(self.workspace("thesis/main.typ", text, images)), [])
+
+    def test_typst_image_defined_in_an_imported_file_counts_where_a_figure_places_it(self):
+        main = '#import "/fig/so-do.typ": *\n#figure(so-do-a, caption: [Hình])\n#figure(image("/fig/b.png", width: 50%), caption: [Hình])\n'
+        main += '#figure(image("/fig/c.png", width: 50%), caption: [Hình])\n'
+        ws = self.workspace("thesis/main.typ", main, {"fig/a.png": png(4000), "fig/b.png": png(500), "fig/c.png": png(500)})
+        write(ws.root, "fig/so-do.typ", '#let so-do-a = image("/fig/a.png", width: 100%)\n')
+        self.assertTrue(has(self.scale_findings(ws), "a.png"))
+
+    def test_latex_counts_only_images_in_figure_environments(self):
+        text = "\\begin{titlepage}\\includegraphics[width=3cm]{logo}\\end{titlepage}\n" + "".join(
+            f"\\begin{{figure}}\n\\includegraphics[width=0.5\\textwidth]{{fig/{name}}}\n\\caption{{X}}\n\\end{{figure}}\n" for name in "abc"
+        )
+        images = {"thesis/logo.png": png(6000), "thesis/fig/a.png": png(600), "thesis/fig/b.png": png(500), "thesis/fig/c.jpg": jpeg(2000)}
+        findings = self.scale_findings(self.workspace("thesis/main.tex", text, images))
+        self.assertEqual(len(findings), 1)
+        self.assertIn("c.jpg", findings[0].message)
+        self.assertNotIn("logo", findings[0].message)
+
+    def test_word_figures_are_measured_and_a_cover_logo_is_skipped(self):
+        ws = Workspace(None, ext="docx")
+        self.addCleanup(ws.close)
+
+        def drawing(rid, cx):
+            return (
+                '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="%d" cy="100"/><a:graphic><a:graphicData><pic:pic>'
+                '<pic:blipFill><a:blip r:embed="%s"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
+            ) % (cx, rid)
+
+        caption = "<w:p><w:r><w:t>Hình 1.%d. Sơ đồ</w:t></w:r></w:p>"
+        body = drawing("rLogo", 1440000) + "<w:p><w:r><w:t>Trang bìa</w:t></w:r></w:p>"
+        body += "".join(drawing(f"r{i}", 5760000) + caption % i for i in range(1, 4))
+        document = (
+            '<?xml version="1.0" encoding="UTF-8"?><w:document '
+            'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+            'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+            'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+            'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" '
+            'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            f"<w:body>{body}</w:body></w:document>"
+        )
+        rels = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        rels += '<Relationship Id="rLogo" Target="media/logo.png"/>'
+        rels += "".join(f'<Relationship Id="r{i}" Target="media/image{i}.png"/>' for i in range(1, 4)) + "</Relationships>"
+        os.makedirs(os.path.join(ws.root, "thesis"), exist_ok=True)
+        with zipfile.ZipFile(os.path.join(ws.root, ws.source), "w") as archive:
+            archive.writestr("word/document.xml", document)
+            archive.writestr("word/_rels/document.xml.rels", rels)
+            archive.writestr("word/media/logo.png", png(100))
+            for i, width in enumerate((3600, 1200, 1200), 1):
+                archive.writestr(f"word/media/image{i}.png", png(width))
+        findings = self.scale_findings(ws)
+        self.assertEqual(len(findings), 1)
+        self.assertIn("image1.png", findings[0].message)
+        self.assertNotIn("logo", findings[0].message)
+
+    def test_one_kind_of_figure_with_two_names_is_reported(self):
+        text = "# 3. A\n\nHình 3.1. Sơ đồ thực thể liên kết của dữ liệu\n\nHình 3.2. Sơ đồ quan hệ thực thể của phiên\n"
+        ws = Workspace(text)
+        self.addCleanup(ws.close)
+        findings = [f for f in ws.messages("style") if "loại hình" in f.message]
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].severity, "medium")
+        self.assertIn("quan hệ thực thể", findings[0].message)
+
+    def test_one_name_per_kind_is_fine(self):
+        text = "# 3. A\n\nHình 3.1. Biểu đồ tuần tự đặt phòng\n\nHình 3.2. Biểu đồ tuần tự hủy phòng\n\nHình 3.3. Biểu đồ lớp\n"
+        ws = Workspace(text)
+        self.addCleanup(ws.close)
+        self.assertFalse(has(ws.messages("style"), "loại hình"))
+
+
+# Fake secrets are assembled at run time, so that no secret-shaped literal is stored in the repository.
+FAKE_GITLAB = "gl" + "pat-" + "AbCdEfGhIjKlMnOpQrStUv"
+FAKE_PASSWORD = "S3cr3t" + "Pass99"
+
+
+class Secrets(unittest.TestCase):
+    def secret_findings(self, ws):
+        return [f for f in ws.findings() if f.gate == "honesty" and ("Lộ" in f.message or "URL remote" in f.message)]
+
+    def test_connection_string_and_assigned_password_in_the_thesis_are_high_and_masked(self):
+        text = f"# A\n\nKết nối `postgres://booking:{FAKE_PASSWORD}@10.0.0.5/db`.\n\n```\nDB_PASSWORD={FAKE_PASSWORD}x\n```\n"
+        ws = Workspace(text)
+        self.addCleanup(ws.close)
+        findings = self.secret_findings(ws)
+        self.assertEqual(len(findings), 2)
+        self.assertTrue(all(f.severity == "high" for f in findings))
+        self.assertFalse(any(FAKE_PASSWORD in f.message for f in findings))
+        self.assertTrue(has(findings, "đã che"))
+
+    def test_placeholders_and_code_references_are_not_secrets(self):
+        text = (
+            "# A\n\n`postgres://user:<password>@host/db`, `https://user:****@git.example`\n\n"
+            '```\npassword = os.environ["DB_PASSWORD"]\nTOKEN=${GITLAB_TOKEN}\napi_key: your_api_key\n```\n'
+        )
+        ws = Workspace(text)
+        self.addCleanup(ws.close)
+        self.assertEqual(self.secret_findings(ws), [])
+
+    def test_token_in_an_evidence_log_is_found(self):
+        ws = Workspace("# A\n\nNội dung.\n")
+        self.addCleanup(ws.close)
+        write(ws.root, "evidence/runs/deploy.log", f"export GITLAB_TOKEN={FAKE_GITLAB}\n")
+        findings = self.secret_findings(ws)
+        self.assertTrue(has(findings, "evidence/runs/deploy.log:1"))
+        self.assertTrue(has(findings, "token GitLab"))
+        self.assertFalse(any(FAKE_GITLAB in f.message for f in findings))
+
+    def test_token_in_a_git_remote_url_is_medium_and_masked(self):
+        ws = Workspace("# A\n\nNội dung.\n")
+        self.addCleanup(ws.close)
+        write(ws.root, ".git/config", f'[remote "origin"]\n\turl = https://student:{FAKE_GITLAB}@gitlab.com/group/thesis.git\n')
+        findings = [f for f in self.secret_findings(ws) if f.where == ".git/config"]
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].severity, "medium")
+        self.assertIn("credential helper", findings[0].message)
+        self.assertNotIn(FAKE_GITLAB, findings[0].message)
+
+    def test_plain_remote_url_is_fine(self):
+        ws = Workspace("# A\n\nNội dung.\n")
+        self.addCleanup(ws.close)
+        write(ws.root, ".git/config", '[remote "origin"]\n\turl = https://gitlab.com/group/thesis.git\n')
+        self.assertEqual(self.secret_findings(ws), [])
+
+
 class CommandLine(unittest.TestCase):
     def run_cli(self, root, *args):
         env = dict(os.environ, PYTHONUTF8="1")

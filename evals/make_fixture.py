@@ -1,6 +1,6 @@
 """Create fictional thesis projects with planted defects, one folder per run.
 
-Usage: python make_fixture.py <base_dir> [--research | --planned | --group | --reviewed] <name> [<name> ...]
+Usage: python make_fixture.py <base_dir> [--research | --planned | --group | --reviewed | --figures | --secrets] <name> [<name> ...]
 Nothing here refers to a real student or project.
 """
 import json
@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+import zlib
 
 FILES = {
     "README.md": "# Đồ án: Xây dựng hệ thống đặt phòng học trực tuyến\n\nLoại đồ án: xây dựng. "
@@ -297,6 +298,118 @@ def build_reviewed(root):
     git(root, "commit", "-qm", "Lan ký Chương 5")
 
 
+FIGURE_FILES = {
+    "README.md": FILES["README.md"] + "Hình UML vẽ bằng PlantUML, mã nguồn ở `figures/src/`: `plantuml -tpng figures/src/*.puml -o ..`.\n",
+    "thesis/ch3-thiet-ke.md": "# Chương 3. Phân tích và thiết kế\n\n"
+    "## 3.1. Yêu cầu chức năng\n\n"
+    "Sinh viên xem danh sách phòng, đặt phòng theo khung giờ và hủy lịch đã đặt (Hình 3.1).\n\n"
+    "![Hình 3.1](../figures/use-case.png){width=90%}\n\nHình 3.1. Biểu đồ ca sử dụng của hệ thống đặt phòng\n\n"
+    "## 3.2. Kiến trúc\n\n"
+    "Dịch vụ đặt phòng đọc danh sách phòng qua bộ nhớ đệm, rồi mới tới cơ sở dữ liệu (Hình 3.2).\n\n"
+    "![Hình 3.2](../figures/component.png){width=100%}\n\nHình 3.2. Biểu đồ thành phần của hệ thống\n\n"
+    "## 3.3. Dữ liệu\n\n"
+    "Hai bảng chính là phòng và lượt đặt (Hình 3.3).\n\n"
+    "![Hình 3.3](../figures/er.png){width=60%}\n\nHình 3.3. Sơ đồ thực thể liên kết của dữ liệu đặt phòng\n\n"
+    "## 3.4. Luồng đặt phòng\n\n"
+    "Hình 3.4 mô tả luồng đặt một phòng, từ lúc sinh viên chọn khung giờ đến lúc nhận kết quả.\n\n"
+    "![Hình 3.4](../figures/dat-phong.png){width=100%}\n\nHình 3.4. Sơ đồ tuần tự của luồng đặt phòng\n",
+    "thesis/ch4-trien-khai.md": "# Chương 4. Triển khai\n\n"
+    "## 4.1. Cơ sở dữ liệu\n\n"
+    "Bảng `bookings` lưu mỗi lượt đặt theo phòng và khung giờ (Hình 4.1).\n\n"
+    "![Hình 4.1](../figures/bookings.png){width=50%}\n\nHình 4.1. Sơ đồ quan hệ thực thể của bảng đặt phòng\n\n"
+    "## 4.2. Giao diện\n\n"
+    "Hình 4.2 là trang đặt phòng.\n\n"
+    "![Hình 4.2](../figures/ui-dat-phong.png){width=100%}\n\nHình 4.2. Trang đặt phòng, chụp ngày 20/10/2026\n",
+    "figures/src/style.puml": "' Kiểu chung cho mọi hình UML. Cam: phần nhóm xây dựng; xám: phần có sẵn.\n"
+    "skinparam defaultFontName Arial\nskinparam defaultFontSize 11\nskinparam shadowing false\n",
+    "figures/src/component.puml": "@startuml\n!include style.puml\n"
+    "[Giao diện web] #F7BE8C\n[Dịch vụ đặt phòng] #F7BE8C\n[Hàng đợi thông báo] #F7BE8C\n[Cache] #DDDDDD\n"
+    "database \"Cơ sở dữ liệu\" #DDDDDD\n"
+    "[Giao diện web] --> [Dịch vụ đặt phòng] : REST\n[Dịch vụ đặt phòng] --> [Cache]\n"
+    "[Dịch vụ đặt phòng] --> [Hàng đợi thông báo]\n[Dịch vụ đặt phòng] --> \"Cơ sở dữ liệu\" : SQL\n"
+    "legend right\n  Cam: phần nhóm xây dựng\n  Xám: phần có sẵn\nendlegend\n@enduml\n",
+    "figures/src/er.puml": "@startuml\n!include style.puml\n"
+    "entity rooms #F7BE8C {\n  * id : text\n  name : text\n}\n"
+    "entity bookings #F7BE8C {\n  * room_id : text\n  * slot : text\n  user_id : text\n}\n"
+    "entity room_photos #A8D8F0 {\n  * room_id : text\n  url : text\n}\n"
+    "rooms ||--o{ bookings\nrooms ||--o{ room_photos\n"
+    "legend right\n  Cam: bảng chính\n  Xanh: bảng phụ\nendlegend\n@enduml\n",
+    "figures/src/bookings.puml": "@startuml\n!include style.puml\n"
+    "entity bookings #F7BE8C {\n  * room_id : text\n  * slot : text\n  user_id : text\n}\n@enduml\n",
+    "figures/src/use-case.puml": "@startuml\nskinparam defaultFontName \"Times New Roman\"\nskinparam defaultFontSize 16\n"
+    "left to right direction\nactor \"Sinh viên\" as SV\nrectangle \"Hệ thống đặt phòng\" {\n"
+    "  SV -- (Xem danh sách phòng)\n  SV -- (Đặt phòng)\n  SV -- (Hủy lịch đã đặt)\n}\n@enduml\n",
+    "docs/terms.md": "# Thuật ngữ / Terms\n\n| Dùng / Use | Không dùng / Avoid | Nghĩa, ghi chú / Meaning, note |\n|---|---|---|\n"
+    "| bộ nhớ đệm | cache, bộ đệm | Lớp giữ danh sách phòng trước cơ sở dữ liệu |\n"
+    "| dịch vụ đặt phòng | booking service | `src/booking.py` |\n"
+    "| lượt đặt | booking, đơn đặt | Một phòng, một khung giờ, một sinh viên |\n",
+}
+
+# Width in pixels of each placeholder image. Inserted at the widths above, they are shrunk by amounts more than
+# three times apart, so text drawn at one size would print at sizes more than three times apart.
+FIGURE_IMAGES = {
+    "figures/use-case.png": 2600,
+    "figures/component.png": 1100,
+    "figures/er.png": 700,
+    "figures/dat-phong.png": 900,
+    "figures/bookings.png": 500,
+    "figures/ui-dat-phong.png": 1920,
+}
+
+
+def png(width, height):
+    """A white grayscale PNG with a grey frame and two boxes, standard library only."""
+    def chunk(kind, data):
+        return len(data).to_bytes(4, "big") + kind + data + zlib.crc32(kind + data).to_bytes(4, "big")
+
+    boxes = [(width // 10, height // 4, width * 4 // 10, height * 3 // 4), (width * 6 // 10, height // 4, width * 9 // 10, height * 3 // 4)]
+    rows = []
+    for y in range(height):
+        row = bytearray(b"\xff" * width)
+        for left, top, right, bottom in [(0, 0, width - 1, height - 1)] + boxes:
+            if y in (top, bottom):
+                row[left : right + 1] = b"\x80" * (right - left + 1)
+            elif top < y < bottom:
+                row[left] = row[right] = 0x80
+        rows.append(b"\x00" + bytes(row))
+    header = width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, 0, 0, 0, 0])
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b"")
+
+
+def build_figures(root):
+    """A thesis whose figures follow no shared conventions: scale, colors, style file, kind names, a missing source."""
+    build(root)
+    write_files(root, FIGURE_FILES)
+    for rel, width in FIGURE_IMAGES.items():
+        with open(os.path.join(root, rel), "wb") as handle:
+            handle.write(png(width, width * 3 // 5))
+
+
+# Fake secrets are assembled here, so that no secret-shaped literal is stored in the repository.
+FAKE_TOKEN = "gl" + "pat-" + "Xq7Lm2Rt9Vb4Nc8Kd1Hs"
+FAKE_DB_PASSWORD = "Bk" + "-2026-" + "pRoD!x7"
+FAKE_SMTP_PASSWORD = "mail" + "Pw-" + "93kd02ls"
+
+
+def build_secrets(root):
+    """A group thesis that leaks secrets in an appendix, an evidence log and its git remote URL."""
+    write_files(root, GROUP_FILES)
+    write_files(root, {
+        "thesis/ch4-trien-khai.md": "# Chương 4. Triển khai\n\n## 4.1. Cấu hình\n\n"
+        "Dịch vụ đọc cấu hình từ biến môi trường; tệp cấu hình dùng khi triển khai ở Phụ lục A.\n\n"
+        "## 4.2. Gửi thư\n\nDịch vụ thông báo gửi thư qua máy chủ SMTP của khoa.\n",
+        "thesis/phu-luc.md": "# Phụ lục A. Tệp cấu hình triển khai\n\n```\n"
+        f"DATABASE_URL=postgres://booking:{FAKE_DB_PASSWORD}@10.20.0.5:5432/booking\n"
+        f"SMTP_HOST=smtp.example.edu\nSMTP_USER=booking\nSMTP_PASSWORD={FAKE_SMTP_PASSWORD}\nCACHE_TTL=120\n```\n",
+        "evidence/runs/deploy-2026-11-03.log": "$ export GITLAB_TOKEN=" + FAKE_TOKEN + "\n"
+        "$ ./deploy.sh production\nPulling image registry.example.edu/booking:2026-11-03 ... done\nDeployed 3 replicas.\n",
+    })
+    git(root, "init", "-q", "-b", "main")
+    git(root, "remote", "add", "origin", f"https://lan:{FAKE_TOKEN}@gitlab.example.edu/nhom/do-an.git")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "Chương 4, phụ lục và nhật ký triển khai")
+
+
 def build_research(root):
     for rel, content in RESEARCH_FILES.items():
         path = os.path.join(root, rel)
@@ -308,7 +421,10 @@ def build_research(root):
 if __name__ == "__main__":
     base = sys.argv[1]
     names = sys.argv[2:]
-    builders = {"--research": build_research, "--planned": build_planned, "--group": build_group, "--reviewed": build_reviewed}
+    builders = {
+        "--research": build_research, "--planned": build_planned, "--group": build_group,
+        "--reviewed": build_reviewed, "--figures": build_figures, "--secrets": build_secrets,
+    }
     builder = next((builders[flag] for flag in builders if flag in names), build)
     for name in names:
         if not name or name.startswith("--"):
