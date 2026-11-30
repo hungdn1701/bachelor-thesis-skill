@@ -65,6 +65,37 @@ TYP_LABEL = re.compile(r"(?<![\w<])<([A-Za-z][\w:.-]*)>")
 TEX_CITE = re.compile(r"\\[a-zA-Z]*cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]+)\}")
 BIB_KEY = re.compile(r"^\s*@\w+\s*\{\s*([^,\s]+)\s*,", re.M)
 SKIPPED_FOLDERS = {".git", ".claude", ".agents", ".thesis", "node_modules", "dist", "__pycache__"}
+TYP_IMPORT = re.compile(r'#import\s+"([^"]+\.typ)"')
+IMAGE_CALLS = {
+    ".typ": re.compile(r'image\(\s*"([^"]+)"([^)]*)\)'),
+    ".tex": re.compile(r"\\includegraphics\s*(?:\[([^\]]*)\])?\s*\{([^}]+)\}"),
+    ".md": re.compile(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)(?:\{([^}]*)\})?"),
+}
+UNIT_CM = {"cm": 1.0, "mm": 0.1, "in": 2.54, "pt": 2.54 / 72}
+WP = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}"
+DRAWING = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+RELATIONSHIP = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+EMU_PER_CM = 360000
+# Secrets: well-known token formats, private keys, credentials inside URLs, and assignments of a secret value.
+SECRET_FORMATS = (
+    ("khóa riêng (private key)", re.compile(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----")),
+    ("token GitLab", re.compile(r"\bglpat-[0-9A-Za-z_-]{20,}")),
+    ("token GitHub", re.compile(r"\b(?:gh[pousr]_[0-9A-Za-z]{36,}|github_pat_[0-9A-Za-z_]{22,})")),
+    ("khóa AWS", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("khóa Google API", re.compile(r"\bAIza[0-9A-Za-z_-]{35}")),
+    ("token Slack", re.compile(r"\bxox[abposr]-[0-9A-Za-z-]{10,}")),
+    ("khóa API mô hình AI", re.compile(r"\b(?:sk-(?:ant-|proj-)?[0-9A-Za-z_-]{20,}|hf_[0-9A-Za-z]{30,})")),
+    ("JWT", re.compile(r"\beyJ[0-9A-Za-z_-]{10,}\.eyJ[0-9A-Za-z_-]{10,}\.[0-9A-Za-z_-]{10,}")),
+    ("dữ liệu khóa trong kubeconfig", re.compile(r"\b(?:client-key-data|client-certificate-data|token):\s*[0-9A-Za-z+/=._-]{40,}")),
+    ("thông tin đăng nhập trong URL", re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s/:@\"'<>]+:([^\s/@\"'<>]+)@[^\s\"'<>]+", re.I)),
+)
+SECRET_ASSIGNMENT = re.compile(
+    r"\b(?:[A-Z0-9_]*_)?(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret|mật khẩu)\b\s*[:=]\s*[\"']?([^\s\"'<>,;)]{8,})",
+    re.I,
+)
+PLACEHOLDER = re.compile(r"^(?:\*+|x+|\.+|<.*|\$.*|\{.*|%.*|your[_-].*|changeme|example.*|placeholder|redacted|password|secret|token|none|null|true|false)$", re.I)
+CODE_REFERENCE = re.compile(r"[\[\](){}]|env|^(?:self|this|config|settings|args|params|cfg|props)\.", re.I)
+SECRET_FILES = (".md", ".txt", ".csv", ".log", ".json", ".yaml", ".yml", ".env", ".sh", ".ps1", ".typ", ".tex", ".ini", ".conf", ".cfg", ".toml")
 MISSING_MARKER = re.compile(r"\[(MISSING|THIẾU)\b[^\]]*\]|\b(TODO|FIXME|TBD)\b")
 LOCAL_FORMATTING = re.compile(r"\*\*[^*\n]+\*\*|^\s{0,3}#{2,}\s")
 
@@ -293,7 +324,10 @@ def load_terms(language):
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "style-terms.json")
     with open(path, encoding="utf-8") as handle:
         table = json.load(handle)[language]
-    return {group: [(term, term_pattern(term)) for term in terms] for group, terms in table.items()}
+    kinds = table.pop("figure_kinds", [])
+    terms = {group: [(term, term_pattern(term)) for term in terms] for group, terms in table.items()}
+    terms["figure_kinds"] = [[(name, term_pattern(name)) for name in names] for names in kinds]
+    return terms
 
 
 def where(doc, line):
@@ -611,6 +645,267 @@ def check_figures(docs):
     return findings
 
 
+def check_figure_kinds(docs, terms):
+    """One kind of figure named in two ways, such as two Vietnamese names for an ER diagram."""
+    used = {}
+    for doc in docs:
+        for line in doc.lines:
+            if line.kind in ("code", "comment", "reference"):
+                continue
+            for index, names in enumerate(terms.get("figure_kinds", [])):
+                for name, pattern in names:
+                    if pattern.search(line.text):
+                        used.setdefault(index, {}).setdefault(name, where(doc, line))
+    findings = []
+    for variants in used.values():
+        if len(variants) > 1:
+            listed = "; ".join(f"'{name}' ({location})" for name, location in variants.items())
+            first = next(iter(variants.values()))
+            findings.append(Finding("style", "medium", first, f"Một loại hình được gọi bằng nhiều tên: {listed}. Chọn một tên và ghi vào docs/figures.md."))
+    return findings
+
+
+def image_pixels(data):
+    """Width in pixels of a PNG or JPEG, read from its header. None for any other file."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return int.from_bytes(data[16:20], "big") or None
+    if data[:2] != b"\xff\xd8":
+        return None
+    index = 2
+    while index + 9 < len(data):
+        if data[index] != 0xFF:
+            index += 1
+            continue
+        marker = data[index + 1]
+        if marker == 0xFF:
+            index += 1
+        elif marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD7:
+            index += 2
+        elif 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(data[index + 7 : index + 9], "big") or None
+        else:
+            index += 2 + int.from_bytes(data[index + 2 : index + 4], "big")
+    return None
+
+
+def printed_width(ext, options):
+    """The width an image is given in the source: (value, "text") as a share of the text width, or (value, "cm")."""
+    if ext == ".tex":
+        share = re.search(r"width\s*=\s*([\d.]*)\s*\\(?:textwidth|linewidth|columnwidth|hsize)", options)
+        if share:
+            return float(share.group(1) or 1), "text"
+    else:
+        share = re.search(r'width\s*[:=]\s*"?([\d.]+)\s*%', options)
+        if share:
+            return float(share.group(1)) / 100, "text"
+    absolute = re.search(r'width\s*[:=]\s*"?([\d.]+)\s*(cm|mm|in|pt)\b', options)
+    if absolute:
+        return float(absolute.group(1)) * UNIT_CM[absolute.group(2)], "cm"
+    return None
+
+
+def figure_images(root, docs, profile):
+    """Each inserted PNG or JPEG with a set width: (location, file name, pixels, printed width, unit)."""
+    paper = profile.get("paper") or {}
+    margins = profile.get("margins_cm") or {}
+    text_width = paper["width_cm"] - margins["left"] - margins["right"] if paper and "left" in margins and "right" in margins else None
+    found = []
+
+    def add(location, name, data, width, unit):
+        pixels = image_pixels(data)
+        if pixels and width:
+            if unit == "text" and text_width:
+                width, unit = width * text_width, "cm"
+            found.append((location, name, pixels, width, unit))
+
+    def read_bytes(path):
+        try:
+            with open(path, "rb") as handle:
+                return handle.read()
+        except OSError:
+            return b""
+
+    def resolve(rel, ext, target):
+        if target.startswith(("http:", "https:")):
+            return None
+        candidates = [target.lstrip("/")] if ext == ".typ" and target.startswith("/") else [os.path.join(os.path.dirname(rel), target), target]
+        if ext == ".tex" and not os.path.splitext(target)[1]:
+            candidates = [base + suffix for base in candidates for suffix in (".png", ".jpg", ".jpeg")]
+        return next((os.path.join(root, item) for item in candidates if os.path.isfile(os.path.join(root, item))), None)
+
+    # Only images inside a figure count, so a logo on the cover is not compared with diagrams.
+    named = {}  # Typst: #let name = image(...), placed later with #figure(name, ...)
+    placed = set()
+
+    def scan(rel, seen):
+        if rel in seen:
+            return
+        seen.add(rel)
+        path = os.path.join(root, rel)
+        ext = os.path.splitext(rel)[1].lower()
+        if ext == ".docx":
+            found.extend(docx_images(rel, path))
+            return
+        pattern = IMAGE_CALLS.get(ext)
+        if pattern is None or not os.path.isfile(path):
+            return
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+        depth = 0  # open brackets of a Typst #figure, or nesting of LaTeX figure environments
+        for number, line in enumerate(text.splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith(("//", "%", "<!--")):
+                continue
+            if ext == ".typ":
+                opening = line.find("figure(")
+                if depth == 0 and opening >= 0:
+                    placed.update(re.findall(r"figure\(\s*([A-Za-z_][\w-]*)\s*[,)]", line))
+                    depth = line[opening:].count("(") - line[opening:].count(")")
+                    inside = True
+                elif depth > 0:
+                    depth += line.count("(") - line.count(")")
+                    inside = True
+                else:
+                    inside = False
+            elif ext == ".tex":
+                depth += len(re.findall(r"\\begin\{(?:sub|wrap)?figure\*?\}", line))
+                inside = depth > 0
+                depth = max(0, depth - len(re.findall(r"\\end\{(?:sub|wrap)?figure\*?\}", line)))
+            else:
+                inside = True
+            definition = re.match(r"\s*#let\s+([A-Za-z_][\w-]*)\s*=\s*image\(", line) if ext == ".typ" else None
+            for match in pattern.finditer(line):
+                target, options = (match.group(2), match.group(1) or "") if ext == ".tex" else (match.group(1), match.group(2) or "")
+                image = resolve(rel, ext, target)
+                width = printed_width(ext, options)
+                if not (image and width):
+                    continue
+                entry = (f"{rel}:{number}", os.path.basename(image), read_bytes(image), *width)
+                if definition:
+                    named[definition.group(1)] = entry
+                elif inside:
+                    add(*entry)
+            if ext == ".typ":
+                for target in TYP_IMPORT.findall(line):
+                    scan(target.lstrip("/") if target.startswith("/") else os.path.normpath(os.path.join(os.path.dirname(rel), target)).replace("\\", "/"), seen)
+
+    def docx_images(rel, path):
+        images = []
+        try:
+            with zipfile.ZipFile(path) as archive:
+                names = set(archive.namelist())
+                if "word/_rels/document.xml.rels" not in names:
+                    return []
+                targets = {item.get("Id"): item.get("Target", "") for item in ET.fromstring(archive.read("word/_rels/document.xml.rels"))}
+                paragraphs = list(ET.fromstring(archive.read("word/document.xml")).iter(W + "p"))
+                texts = [nfc("".join(node.text or "" for node in paragraph.iter(W + "t"))) for paragraph in paragraphs]
+                for index, paragraph in enumerate(paragraphs):
+                    drawing = next(paragraph.iter(W + "drawing"), None)
+                    # A figure has a caption in its own paragraph or one of the next two; a cover logo has none.
+                    if drawing is None or not any(CAPTION.match(text) for text in texts[index : index + 3]):
+                        continue
+                    extent = next(drawing.iter(WP + "extent"), None)
+                    blip = next(drawing.iter(DRAWING + "blip"), None)
+                    if extent is None or blip is None:
+                        continue
+                    target = targets.get(blip.get(RELATIONSHIP + "embed"), "")
+                    name = target.lstrip("/") if target.startswith("/") else os.path.normpath(os.path.join("word", target)).replace("\\", "/")
+                    if name in names:
+                        pixels = image_pixels(archive.read(name))
+                        if pixels:
+                            images.append((f"{rel}:{os.path.basename(name)}", os.path.basename(name), pixels, int(extent.get("cx", 0)) / EMU_PER_CM, "cm"))
+        except (zipfile.BadZipFile, ET.ParseError, KeyError):
+            return []
+        return [image for image in images if image[3]]
+
+    seen = set()
+    for doc in docs:
+        scan(doc.rel, seen)
+    for name in sorted(placed & set(named)):
+        add(*named[name])
+    return found
+
+
+def check_figure_scale(images):
+    """Images shrunk by very different amounts print the same drawn text at very different sizes."""
+    findings = []
+    for unit in ("cm", "text"):
+        group = sorted((image for image in images if image[4] == unit), key=lambda image: image[3] / image[2])
+        if len(group) < 3:
+            continue
+        smallest, largest = group[0], group[-1]
+        ratio = (largest[3] / largest[2]) / (smallest[3] / smallest[2])
+        if ratio < 2:
+            continue
+
+        def describe(image):
+            width = f"{image[3]:.1f} cm" if unit == "cm" else f"{image[3]:.0%} bề rộng chữ"
+            return f"{image[1]} ({image[2]} px, in rộng {width})"
+
+        shrunk = ", ".join(describe(image) for image in group[:3])
+        findings.append(Finding(
+            "format", "low", smallest[0],
+            f"Ảnh được thu nhỏ theo các tỉ lệ chênh nhau tới {ratio:.1f} lần, nên chữ vẽ cùng cỡ sẽ in ra chênh tới {ratio:.1f} lần. "
+            f"Thu nhỏ nhiều nhất: {shrunk}; ít nhất: {describe(largest)}. Xem các hình ở 100% trong PDF; vẽ hình đúng khổ in thay vì thu nhỏ cho vừa trang.",
+        ))
+    return findings
+
+
+def mask(value, prefix=True):
+    """A token keeps its public prefix, such as glpa, so its kind can be checked; a password keeps nothing."""
+    return f"{value[:4] if prefix else ''}…({len(value)} ký tự, đã che)"
+
+
+def secrets_in(text):
+    """(kind, masked value) for each secret on a line; placeholders such as <TOKEN> or **** are skipped."""
+    hits = []
+    for kind, pattern in SECRET_FORMATS:
+        for match in pattern.finditer(text):
+            value = match.group(1) if pattern.groups else match.group(0)
+            if not PLACEHOLDER.match(value):
+                hits.append((kind, mask(value, prefix=not pattern.groups)))
+    if not hits:
+        for match in SECRET_ASSIGNMENT.finditer(text):
+            if not PLACEHOLDER.match(match.group(2)) and not CODE_REFERENCE.search(match.group(2)):
+                hits.append((f"giá trị của '{match.group(1)}'", mask(match.group(2), prefix=False)))
+    return hits
+
+
+def check_secrets(root, docs, config):
+    """Secrets in the thesis, its evidence and the project's notes, and a git remote URL that holds a token."""
+    findings = []
+    seen = set()
+
+    def report(location, text, severity):
+        for kind, masked in secrets_in(text)[:1]:
+            if location not in seen:
+                seen.add(location)
+                findings.append(Finding("honesty", severity, location, f"Lộ {kind}: {masked}. Thay bằng chỗ giữ chỗ như <TOKEN> hoặc ****; nếu tệp đã commit hoặc đã gửi đi, thu hồi và tạo lại khóa này."))
+
+    for doc in docs:
+        for line in doc.lines:
+            if line.kind != "comment":
+                report(where(doc, line), line.text, "high")
+    scanned = {doc.rel for doc in docs}
+    for folder in ("evidence", "docs"):
+        for path in project_files(os.path.join(root, folder), SECRET_FILES):
+            rel = os.path.relpath(path, root).replace("\\", "/")
+            if rel in scanned or os.path.getsize(path) > 2_000_000:
+                continue
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                for number, text in enumerate(handle, 1):
+                    report(f"{rel}:{number}", text, "high")
+    git_config = os.path.join(root, ".git", "config")
+    if os.path.isfile(git_config):
+        with open(git_config, encoding="utf-8", errors="replace") as handle:
+            for text in handle:
+                match = re.match(r"\s*(?:push)?url\s*=\s*(\S+)", text)
+                if match and secrets_in(match.group(1)):
+                    kind, masked = secrets_in(match.group(1))[0]
+                    findings.append(Finding("honesty", "medium", ".git/config", f"URL remote của git chứa {kind} ở dạng rõ ({masked}); ai chạy `git remote -v` hay xem log đều thấy. Dùng trình quản lý thông tin đăng nhập của git (credential helper), bỏ token khỏi URL, và thu hồi token nếu nó đã lộ."))
+    return findings[:MAX_PER_KIND]
+
+
 def check_required_parts(docs, config):
     if config.get("scope") != "full":
         return []
@@ -822,6 +1117,7 @@ def run_checks(root, config):
     findings += check_ai_log(root, config)
     findings += check_signoff(root, config)
     findings += check_review_coverage(root, config)
+    findings += check_secrets(root, docs, config)
     known = claim_numbers(rows)
     for doc in docs:
         findings += check_measurements(doc, known)
@@ -834,6 +1130,8 @@ def run_checks(root, config):
     findings += check_citations(docs, config.get("scope", "partial"), bibliography)
     findings += check_cite_keys(root, docs)
     findings += check_figures(docs)
+    findings += check_figure_kinds(docs, terms)
+    findings += check_figure_scale(figure_images(root, docs, profile))
     findings += check_required_parts(docs, config)
     findings += check_pdf(root, config, profile)
     if not any(key in profile for key in RULE_KEYS):

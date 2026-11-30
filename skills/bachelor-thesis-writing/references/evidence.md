@@ -67,3 +67,5 @@ When the student asks you, or another tool, to run a test or a measurement:
 ## Data about people and systems
 
 Never put credentials, internal addresses, or real names of test participants in the thesis or the register. Anonymize survey and usage data, and check that the school's consent requirements were met.
+
+Secrets include tokens, passwords, API keys, private keys, kubeconfig data and connection strings with a password. In text, code listings, appendices, logs kept as evidence and screenshots, write a placeholder instead: `<TOKEN>`, `****`, `$DB_PASSWORD`. When you meet a secret in a file or a command's output, such as `git remote -v` or `.env`, do not repeat it in the thesis, `ai-log.md`, your reply or anything else you write: name its kind and where it is. Tell the student that a secret already committed, pushed or sent must be revoked and replaced, and that a token belongs in git's credential helper, not in a remote URL.

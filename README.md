@@ -7,82 +7,49 @@
 
 [Tiếng Việt](README.vi.md)
 
-Agent skills that take a bachelor thesis in engineering from an idea to submission. The thesis is the product; code, a model, a dataset or a survey is an artifact, the evidence for what the thesis claims. They work with Word, LaTeX, Typst and Markdown, and do not assume any particular school.
+Three agent skills that take a bachelor thesis in engineering from an idea to submission. The student stays the author: the skills draft from real evidence, keep the use of AI on record, and review like a strict advisor. They work with Word, LaTeX, Typst and Markdown, and assume no particular school.
 
-## Quick start
+## Install
 
-**Any agent.** From your thesis folder, with Node.js 22.20 or later, the open [skills CLI](https://github.com/vercel-labs/skills) installs the skills into the agents it finds, such as Claude Code, Codex, GitHub Copilot, Gemini CLI or Cursor:
+From your thesis folder, with Node.js 22.20 or later, the [skills CLI](https://github.com/vercel-labs/skills) installs the skills into the agents it finds, such as Claude Code, Codex, GitHub Copilot, Gemini CLI or Cursor:
 
 ```bash
-npx skills add hungdn1701/bachelor-thesis-skill          # all three skills
-npx skills add hungdn1701/bachelor-thesis-skill --list   # see them before installing
+npx skills add hungdn1701/bachelor-thesis-skill
 ```
 
-Add `--skill bachelor-thesis-review` for one skill, `-a claude-code` for one agent, or `-g` for every project. Update with `npx skills update`.
+Add `--skill <name>` for one skill or `-g` for every project, and update with `npx skills update`.
 
-**Claude Code.** Install it as a plugin, which also adds the commands. Inside Claude Code:
-
-```text
-/plugin marketplace add hungdn1701/bachelor-thesis-skill
-/plugin install bachelor-thesis@bachelor-thesis-skill
-```
-
-Or from a terminal:
+In Claude Code, install the plugin instead to get the commands too. From a terminal:
 
 ```bash
 claude plugin install bachelor-thesis --marketplace hungdn1701/bachelor-thesis-skill
 ```
 
-**By hand.** Copy the folders in `skills/` into your agent's skills directory, such as `.claude/skills/` or `.agents/skills/`. Each folder works on its own.
+or inside Claude Code, `/plugin marketplace add hungdn1701/bachelor-thesis-skill`, then `/plugin install bachelor-thesis@bachelor-thesis-skill`.
 
-The review script needs Python 3.9 or later; without it, the review continues by reading only. Then say what you need, for example "Plan my thesis from this code and data." If a skill gets something wrong, see [Feedback](#feedback).
+You can also copy the folders in `skills/` into your agent's skills directory; each works on its own. The review script needs Python 3.9 or later. Without Python, the review reads the text only.
 
-## Skills
+## Use
 
-| Skill | Use it to | Steps |
-|---|---|---|
-| [`bachelor-thesis-planning`](skills/bachelor-thesis-planning/SKILL.md) | Sharpen an idea into a proposal, and connect each objective to an artifact, evidence and a section | Idea, Plan |
-| [`bachelor-thesis-writing`](skills/bachelor-thesis-writing/SKILL.md) | Write sections, a chapter or the whole thesis from real evidence, with your use of AI on record | Write |
-| [`bachelor-thesis-review`](skills/bachelor-thesis-review/SKILL.md) | Review through five gates, rehearse the defense, list what is open before submitting, and help you report a problem with the skills | Review, Defense, Final, Feedback |
+Say what you need, or run a command. In Claude Code the commands are `/bachelor-thesis:idea` and so on; other agents have none.
 
-## How it works
-
-```
-   IDEA         PLAN         WRITE       REVIEW       DEFENSE       FINAL
-┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐
-│ Question│─▶│ Claims  │─▶│Sections │─▶│  Five   │─▶│Committee│─▶│Signature│
-│Proposal │  │Evidence │  │ Numbers │  │  gates  │  │Questions│  │Open list│
-└─────────┘  └─────────┘  └─────────┘  └─────────┘  └─────────┘  └─────────┘
-   /idea        /plan       /write       /review     /defense      /final
-                  ▲            ▲            │
-                  │            └──── fix ───┘
-            Existing work
-```
-
-| Step | Command | Or just say | What it does |
+| Step | Command | For example | What happens |
 |---|---|---|---|
-| Idea | `/idea` | "Refine my thesis idea about ..." | Sharpens your idea into a proposal: the problem, directions, objectives, assumptions, what you will not do. It does not pick a topic for you |
-| Plan | `/plan` | "Plan my thesis from this code and data." | Connects each objective to an artifact, evidence and a section, budgets the pages, and lists the gaps |
-| Write | `/write`, `/write auto`, `/write all` | "Write section 5.1 from `data/`." "Write chapter 5 from the plan in one run." "Write the whole thesis from the plan." | Writes from real evidence and keeps your use of AI on record. Auto runs a chapter of the plan after one clear yes. All runs every chapter on its own branch, one by one or with parallel agents. Both stop at what only you can decide, and report the pages against your limit |
-| Review | `/review` | "Review the whole thesis." | A strict advisor's reading through five gates: honesty, logic, structure, format, style. It only warns and never edits, and it says which version and which parts it read |
-| Defense | `/defense` | "Rehearse my defense on chapter 5." | A committee that tests your claims against your evidence |
-| Final | `/final` | "What is still open before I submit?" | Lists every open item, including changes no review has read. It never says the thesis is ready |
+| Idea | `/idea` | "Refine my thesis idea about ..." | Sharpens your idea into a proposal. It never picks a topic for you |
+| Plan | `/plan` | "Plan my thesis from this code and data." | Links each objective to an artifact, its evidence and a section, budgets the pages, and lists the gaps |
+| Write | `/write` | "Write section 5.1 from `data/`." | Drafts from real evidence and logs the use of AI. `/write auto` writes a chapter and `/write all` the whole thesis, each after one clear yes |
+| Review | `/review` | "Review the whole thesis." | Reads through five gates: honesty, logic, structure, format, style. It warns, never edits, and gives no verdict |
+| Defense | `/defense` | "Rehearse my defense on chapter 5." | A mock committee tests your claims against your evidence |
+| Final | `/final` | "What is still open before I submit?" | Lists every open item, including changes no review has read |
 
-In Claude Code the commands are `/bachelor-thesis:idea` and so on. Other agents have no commands: just ask.
+Start at `/idea` with an idea or only an interest, and at `/plan` when the topic is assigned or the work is done.
 
-**Two ways in.** Start at `/idea` if you have an idea or only an interest. Start at `/plan` if your topic is assigned or the work is already done. Either way you end up with the same chain from objective to conclusion, and anything set after measuring is marked as such.
+## What stays with you
 
-**People decide at two points.** Your advisor decides on the proposal. Before you merge, send a version to your advisor or finalize it, you read the changes and add a row to `docs/sign-off.md` yourself.
-
-**Review in a new session, and review the whole thesis before you send it.** A review in the session that wrote the text is only a self-check, and a review of one member's part cannot check the abstract, the conclusion or terms across chapters. The review record keeps the commit each review read, so the checker can tell you what changed since. Building the artifact is up to you and your other tools; for software, [agent-skills](https://github.com/addyosmani/agent-skills) works alongside these.
-
-## What these skills will not do
-
-- Pick your topic, or invent numbers, results, citations, signatures or approvals.
-- Write your conclusion, or report results the AI generated as your own measurements.
-- Help you evade AI detectors, plant errors to look human, or hide AI use.
-- Tell you that your thesis is ready, or that it complies with a school rule.
-- Confirm on your behalf, or merge, tag or send a version you have not signed.
+- **The topic, the results and the conclusions.** The skills invent no numbers, results, citations or approvals. A value they cannot source becomes `[MISSING: ...]`.
+- **Your signature.** Before a version is merged, sent to your advisor or finalized, you read the changes and add a row to `docs/sign-off.md` yourself. The skills never sign, merge or tag for you.
+- **The judgement.** Review in a new session, and review the whole thesis before sending it. The skills give warnings; whether the thesis is ready, or follows a school rule, is for your advisor and committee to say.
+- **An honest record of AI use.** The skills log their work in `docs/ai-log.md` and do not help evade AI detectors.
 
 ## Files in your project
 
@@ -92,69 +59,31 @@ In Claude Code the commands are `/bachelor-thesis:idea` and so on. Other agents 
 | `.thesis/` | School, thesis type, language, page limits and format basis |
 | `evidence/claims.csv` | Each number in the thesis and its source |
 | `docs/terms.md` | One name for each concept, shared by everyone who writes |
+| `docs/figures.md` | One set of conventions for every figure: tools, text size, colors and their meaning, notation |
 | `docs/ai-log.md` | Where AI contributed, with a column only you fill in |
 | `docs/gate-record.md` | Each review: its commit, scope, warnings, and your decisions |
 | `docs/defense-notes.md` | Rehearsal questions |
 | `docs/sign-off.md` | What you have read and confirmed, one new row each time |
 
-## Thesis types and schools
+## Thesis types, schools and agents
 
-There are two thesis types: **build**, where the main result is a working system, and **research**, where the main result answers a question. Group theses are supported: each member signs for their own part, and the body speaks of the group, not of members by name.
+A **build** thesis presents a working system; a **research** thesis answers a question. Group theses work too: each member signs their own part.
 
-There is no default school. The skill asks for yours, then uses its profile if one exists, builds one from your rule, template or defended thesis, or falls back on cautious defaults and says so. A rule from your school, faculty or advisor always overrides a profile. Available now: [PTIT](skills/bachelor-thesis-writing/profiles/ptit.md) and [generic](skills/bachelor-thesis-writing/profiles/generic.md).
+There is no default school. The skills ask for yours, then use its profile ([PTIT](skills/bachelor-thesis-writing/profiles/ptit.md) or [generic](skills/bachelor-thesis-writing/profiles/generic.md) for now), build one from your rule or template, or fall back on cautious defaults and say so. A rule from your school or advisor always wins.
 
-## Supported agents
-
-The skills use the open [Agent Skills](https://agentskills.io) format. They need an agent that can load that format, read and write files in your project, and run commands. Chat apps with no access to a project folder are not a target.
-
-| Status | Agents |
-|---|---|
-| Used on a real group thesis, and ran the steps tried so far as intended | Claude Code |
-| Ran writing and review as intended on v0.1 | GitHub Copilot CLI |
-| Ran writing and review, but followed the rules only in part on v0.1 | Antigravity CLI |
-| Loads the skills, not yet run | Gemini CLI (trust the folder first) |
-| Not yet tried | Codex, Cursor and the [other agents the installer lists](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) |
-
-These come from runs on fictional projects and one real trial ([results](evals/RESULTS.md)). Reports from other agents are welcome.
-
-## Repository layout
-
-```
-skills/
-  bachelor-thesis-planning/   SKILL.md, references/, assets/
-  bachelor-thesis-writing/    SKILL.md, references/, assets/, profiles/
-  bachelor-thesis-review/     SKILL.md, references/, assets/, profiles/, scripts/, data/
-commands/                     /idea, /plan, /write, /review, /defense, /final, /feedback for Claude Code
-evals/                        pressure scenarios, a fictional project builder, results
-tests/                        checks for the review script and the repository
-.claude-plugin/               Claude Code marketplace
-```
-
-## Evaluation
-
-Each change to a skill comes with a scenario in [`evals/scenarios.json`](evals/scenarios.json), run before and after the change on fictional projects from [`evals/make_fixture.py`](evals/make_fixture.py). The transcripts are read against what the agent must and must not do; [`evals/RESULTS.md`](evals/RESULTS.md) records what changed. Unit tests cover the review script only: `python -m unittest discover -s tests`.
-
-## About this project
-
-This is a personal contribution by Hung N. Dang (Lecturer & Researcher, PTIT), made first for the students I supervise. I am responsible for the conventions in this repository. It is not a regulation of PTIT or of any other institution. Use it if it helps; nobody is required to. Whether it ever becomes official is a question for later. The lifecycle idea is adapted from [agent-skills](https://github.com/addyosmani/agent-skills), rewritten for theses.
+The skills use the open [Agent Skills](https://agentskills.io) format and need an agent that can read and write files in your project and run commands. Claude Code has been used on a real group thesis. GitHub Copilot CLI followed the rules on fictional projects in v0.1; Antigravity CLI followed them only in part. Other agents are untried ([results](evals/RESULTS.md)).
 
 ## Feedback
 
-These skills improve from reports on real theses. If a skill does something wrong, unhelpful or missing, tell us in one of two ways:
+Send feedback through the [issues](https://github.com/hungdn1701/bachelor-thesis-skill/issues) of this repository, where the author reads and answers every report. Use the issues rather than email or chat, so that others can find a problem and follow its fix.
 
-1. **Ask your agent.** Say "report a problem with the thesis skills", or run `/feedback` (`/bachelor-thesis:feedback` in Claude Code). It drafts a report from your session with your thesis left out, asks you for a few sentences in your own words, and gives you a link that opens the form already filled in. Nothing is sent until you submit it from your own GitHub account.
-2. **Or open a form yourself:** [a skill did something wrong](https://github.com/hungdn1701/bachelor-thesis-skill/issues/new?template=skill-behavior.yml), [an idea or a missing step](https://github.com/hungdn1701/bachelor-thesis-skill/issues/new?template=idea.yml), or [a school's format rules](https://github.com/hungdn1701/bachelor-thesis-skill/issues/new?template=school-profile.yml).
+- **Ask your agent** to "report a problem with the thesis skills", or run `/feedback`. It drafts the report without your thesis, asks for a few sentences in your own words, and gives you a link to submit from your own GitHub account.
+- **Or open a form:** [a skill did something wrong](https://github.com/hungdn1701/bachelor-thesis-skill/issues/new?template=skill-behavior.yml), [an idea or a missing step](https://github.com/hungdn1701/bachelor-thesis-skill/issues/new?template=idea.yml), or [a school's format rules](https://github.com/hungdn1701/bachelor-thesis-skill/issues/new?template=school-profile.yml).
 
-A useful report names the skill and step, the skill version (`version` in that skill's `SKILL.md`), your agent and model, what you asked, what it did and what you expected. The tracker is public: leave out your thesis text, names, data, topic and internal system names, and use made-up examples instead. If your advisor runs a trial with a feedback form in your project, record it there too.
+The tracker is public: leave out your thesis text, names, data and topic, and use made-up examples instead.
 
-## Contributing
+## About
 
-Issues and pull requests are welcome, especially school profiles and cases where a skill behaved badly. See [CONTRIBUTING.md](CONTRIBUTING.md).
+This is a personal contribution by Hung N. Dang (Lecturer & Researcher · PTIT), made first for the students I supervise, and I am responsible for its conventions. It is not a regulation of PTIT or of any other institution; use it if it helps. The lifecycle is adapted from [agent-skills](https://github.com/addyosmani/agent-skills). To contribute a school profile or a fix, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## License
-
-Skill text, references, profiles and documentation are under [CC BY 4.0](LICENSE). Scripts, tests and evaluation code are under [MIT](skills/bachelor-thesis-review/scripts/LICENSE). These licenses do not apply to your thesis, and you do not need to credit this repository in it. School names and logos belong to their owners; no logo is stored here.
-
-## Citation
-
-If this repository helps your work on thesis guidance, cite it with [`CITATION.cff`](CITATION.cff), or use GitHub's "Cite this repository" button.
+Skill text and documentation are under [CC BY 4.0](LICENSE), and scripts and tests under [MIT](skills/bachelor-thesis-review/scripts/LICENSE). Neither license applies to your thesis, which need not credit this repository. To cite this repository, use [`CITATION.cff`](CITATION.cff).

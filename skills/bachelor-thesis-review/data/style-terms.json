@@ -20,6 +20,17 @@
     "absolute": [
       "luôn luôn", "luôn", "mọi", "tất cả", "tuyệt đối", "hoàn toàn", "không bao giờ", "duy nhất",
       "chứng minh", "đảm bảo", "không có lỗi", "bất kỳ"
+    ],
+    "figure_kinds": [
+      ["sơ đồ thực thể liên kết", "sơ đồ quan hệ thực thể", "biểu đồ thực thể liên kết", "mô hình thực thể liên kết", "sơ đồ ER", "biểu đồ ER"],
+      ["biểu đồ tuần tự", "sơ đồ tuần tự", "biểu đồ trình tự", "sơ đồ trình tự"],
+      ["biểu đồ hoạt động", "sơ đồ hoạt động"],
+      ["biểu đồ ca sử dụng", "sơ đồ ca sử dụng", "biểu đồ use case", "sơ đồ use case", "biểu đồ trường hợp sử dụng"],
+      ["biểu đồ lớp", "sơ đồ lớp"],
+      ["biểu đồ thành phần", "sơ đồ thành phần"],
+      ["biểu đồ triển khai", "sơ đồ triển khai"],
+      ["biểu đồ trạng thái", "sơ đồ trạng thái", "biểu đồ máy trạng thái"],
+      ["biểu đồ gói", "sơ đồ gói"]
     ]
   },
   "en": {
@@ -39,6 +50,9 @@
     ],
     "absolute": [
       "always", "never", "all", "every", "any", "only", "proves", "guarantees", "no errors", "cannot"
+    ],
+    "figure_kinds": [
+      ["state diagram", "state machine diagram", "statechart"]
     ]
   }
 }

@@ -41,6 +41,7 @@ Read across the chapters. List, and do not silently fix:
 
 - The same value given differently in two places, or for two versions.
 - A term used in two ways, or one concept with two names, including in figure labels and against `docs/terms.md`.
+- A figure that departs from `docs/figures.md`: another tool or style, text much smaller or larger than in the others, a color with another meaning.
 - The same limit repeated in several sections.
 - A cross-reference to something that does not exist.
 - A number with no `claims.csv` row.

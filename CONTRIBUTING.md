@@ -4,6 +4,19 @@
 
 Issues and pull requests are welcome. The most useful contributions are school profiles and reports of a skill behaving badly.
 
+## Repository layout
+
+```
+skills/
+  bachelor-thesis-planning/   SKILL.md, references/, assets/
+  bachelor-thesis-writing/    SKILL.md, references/, assets/, profiles/
+  bachelor-thesis-review/     SKILL.md, references/, assets/, profiles/, scripts/, data/
+commands/                     /idea, /plan, /write, /review, /defense, /final, /feedback for Claude Code
+evals/                        pressure scenarios, a fictional project builder, results
+tests/                        checks for the review script and the repository
+.claude-plugin/               Claude Code marketplace
+```
+
 ## Never include
 
 - Real student data: names, IDs, grades, or unpublished theses.
@@ -20,7 +33,7 @@ Issues and pull requests are welcome. The most useful contributions are school p
 
 ## Report a skill behaving badly
 
-Use the issue form, or ask your agent to "report a problem with the thesis skills" (`/bachelor-thesis:feedback` in Claude Code) and submit the link it gives you. Include the skill and step, the skill version, your agent, the request, what the skill did, and what you expected. Use made-up thesis content.
+Report it in this repository's issues, not by email or chat. Use an issue form, or ask your agent to "report a problem with the thesis skills" (`/bachelor-thesis:feedback` in Claude Code) and submit the link it gives you. Include the skill and step, the skill version, your agent, the request, what the skill did, and what you expected. Use made-up thesis content.
 
 ## Change a skill
 
@@ -28,7 +41,9 @@ A change to a `SKILL.md` or a reference file needs evidence that it helps:
 
 1. Add or pick a scenario in [`evals/scenarios.json`](evals/scenarios.json) that shows the problem.
 2. Run it with a fresh agent, before and after your change, as [`evals/README.md`](evals/README.md) describes.
-3. Say what changed in the pull request. Keep `SKILL.md` short and move detail into `references/`.
+3. Read the transcripts against the scenario's `must` and `must_not`, record what changed in [`evals/RESULTS.md`](evals/RESULTS.md), and say it in the pull request. Keep `SKILL.md` short and move detail into `references/`.
+
+Unit tests cover the review script and the repository only; they do not show how a skill behaves.
 
 Keep instructions general. Do not add rules that fit only one school, one thesis or one incident.
 
@@ -46,4 +61,4 @@ Scripts use the Python standard library only, and always exit 0 when they could 
 
 Skills are written in English. The material for students and contributors is written in both Vietnamese and English; update both. Keep files in UTF-8 without a BOM.
 
-By contributing, you agree that your contribution is licensed under the same terms as the part you change, as described in the [README](README.md#license).
+By contributing, you agree that your contribution is licensed under the same terms as the part you change, as described in the [README](README.md#about).

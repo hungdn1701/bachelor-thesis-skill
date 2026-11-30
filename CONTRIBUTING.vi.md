@@ -4,6 +4,19 @@
 
 Rất mong nhận issue và pull request. Hữu ích nhất là hồ sơ trường và báo cáo về các trường hợp skill xử lý chưa tốt.
 
+## Cấu trúc repo
+
+```
+skills/
+  bachelor-thesis-planning/   SKILL.md, references/, assets/
+  bachelor-thesis-writing/    SKILL.md, references/, assets/, profiles/
+  bachelor-thesis-review/     SKILL.md, references/, assets/, profiles/, scripts/, data/
+commands/                     /idea, /plan, /write, /review, /defense, /final, /feedback cho Claude Code
+evals/                        kịch bản gây áp lực, công cụ dựng dự án giả tưởng, kết quả
+tests/                        kiểm tra script rà và repo
+.claude-plugin/               marketplace cho Claude Code
+```
+
 ## Tuyệt đối không đưa vào
 
 - Dữ liệu sinh viên thật: tên, mã sinh viên, điểm, đồ án chưa công bố.
@@ -20,7 +33,7 @@ Rất mong nhận issue và pull request. Hữu ích nhất là hồ sơ trườ
 
 ## Báo skill xử lý chưa tốt
 
-Dùng biểu mẫu issue, hoặc nhờ agent "báo lỗi bộ skill đồ án" (trên Claude Code là `/bachelor-thesis:feedback`) rồi gửi đường link nó đưa. Ghi skill và bước, phiên bản skill, agent, yêu cầu, skill đã làm gì và mong đợi điều gì. Hãy dùng nội dung đồ án giả định.
+Báo qua Issues của repo này, không qua email hay tin nhắn. Dùng biểu mẫu issue, hoặc nhờ agent "báo lỗi bộ skill đồ án" (trên Claude Code là `/bachelor-thesis:feedback`) rồi gửi đường link nó đưa. Ghi skill và bước, phiên bản skill, agent, yêu cầu, skill đã làm gì và mong đợi điều gì. Hãy dùng nội dung đồ án giả định.
 
 ## Sửa skill
 
@@ -28,7 +41,9 @@ Thay đổi `SKILL.md` hoặc tệp tham chiếu cần có bằng chứng là gi
 
 1. Thêm hoặc chọn một tình huống trong [`evals/scenarios.json`](evals/scenarios.json) thể hiện vấn đề.
 2. Chạy với một agent mới, trước và sau khi sửa, theo [`evals/README.md`](evals/README.md).
-3. Nêu những gì đã thay đổi trong pull request. Giữ `SKILL.md` ngắn và chuyển chi tiết sang `references/`.
+3. Đọc bản ghi phiên đối chiếu với `must` và `must_not` của tình huống, ghi những gì thay đổi vào [`evals/RESULTS.md`](evals/RESULTS.md), và nêu trong pull request. Giữ `SKILL.md` ngắn và chuyển chi tiết sang `references/`.
+
+Unit test chỉ kiểm script rà và repo; chúng không cho thấy skill hành xử ra sao.
 
 Giữ chỉ dẫn ở mức tổng quát. Không thêm quy tắc chỉ hợp với một trường, một đồ án hay một sự cố.
 
@@ -46,4 +61,4 @@ Script chỉ dùng thư viện chuẩn của Python và luôn thoát với mã 0
 
 Nội dung skill viết bằng tiếng Anh. Tài liệu cho sinh viên và người đóng góp có cả tiếng Việt và tiếng Anh; khi sửa cần cập nhật cả hai. Tệp dùng UTF-8 không BOM.
 
-Khi đóng góp, bạn đồng ý rằng phần đóng góp theo cùng giấy phép với phần được sửa, như mô tả trong [README](README.vi.md#bản-quyền).
+Khi đóng góp, bạn đồng ý rằng phần đóng góp theo cùng giấy phép với phần được sửa, như mô tả trong [README](README.vi.md#về-dự-án).

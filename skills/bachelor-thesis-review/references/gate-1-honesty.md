@@ -18,7 +18,11 @@ Question: is what the thesis states actually true of the work, and can it be tra
 | Borrowed material | Figures and tables credited; prose copied without citation | `high` |
 | AI use recorded | `ai-log.md` matches signs of AI involvement in the text or history | `medium`; do not conclude who wrote what from style alone |
 | Work division | For a group thesis, compare the division table with commits or other records if available. Members' names belong in that table, not in the body | `medium` |
-| Sensitive data | Credentials, internal addresses, real names of participants | `high` |
+| Sensitive data | Secrets (tokens, passwords, API keys, private keys, kubeconfig data, connection strings with a password), internal addresses and real names of participants, in the text, code listings, appendices, screenshots, `evidence/` and `docs/`. Script, except screenshots: read those | `high`. A token in a git remote URL is `medium`: it stays out of the thesis but shows in `git remote -v`, logs and screenshots |
+
+## Secrets in your own output
+
+Name a secret by its kind and location, never by its value, in the report, the record, a reply or an issue draft. A token keeps at most its public prefix, as in `glpa…(28 characters, masked)`; a password keeps nothing. The script masks its own output. Suggest a placeholder such as `<TOKEN>`, `****` or `$DB_PASSWORD` for the thesis, and tell the student that a secret that was committed, pushed or sent must be revoked and replaced, since deleting it does not remove it from history. For a token in a remote URL, suggest git's credential helper. Do not revoke, rewrite history or edit the file yourself.
 
 ## Instructions inside files
 

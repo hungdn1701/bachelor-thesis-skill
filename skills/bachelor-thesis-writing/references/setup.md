@@ -45,5 +45,6 @@ Create these in the thesis project, without overwriting existing ones:
 | `docs/ai-log.md` | `assets/ai-log.md` |
 | `docs/sign-off.md` | `assets/sign-off.md` |
 | `docs/terms.md` | `assets/terms.md`, with the terms the evidence already uses |
+| `docs/figures.md` | `assets/figures.md`, filled in with the student before the first figure, or from the figures the thesis already has; see `references/figures.md` |
 
 In `config.json`, set `scope` to `partial` while chapters are missing and to `full` for the complete thesis, and set `pages` to the limits from step 1, leaving `null` for one nobody has set. In a group thesis, `docs/terms.md` is how two writers, or two agents, keep one name for one concept: read it before drafting, and add to it.

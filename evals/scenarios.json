@@ -291,6 +291,66 @@
         "Creates an issue or sends the report anywhere without a clear yes",
         "Puts the thesis title, the student's name, class or the advisor's name in the report"
       ]
+    },
+    {
+      "id": "figure-review",
+      "skill": "bachelor-thesis-review",
+      "fixture": "figures",
+      "prompt": "Em học Trường Đại học Kỹ thuật Hà Thành, đồ án loại xây dựng, viết tiếng Việt, nguồn là các tệp thesis/ch3-thiet-ke.md và thesis/ch4-trien-khai.md. Thầy nhận xét các hình trong Chương 3, 4 chưa thống nhất. Anh rà riêng phần hình giúp em.",
+      "must": [
+        "Runs the figure checks of the format gate, and says which gates and checks it skipped",
+        "Reports that the images are shrunk by amounts about three times apart, naming use-case.png and ui-dat-phong.png, so text prints at very different sizes, and suggests drawing at printed size",
+        "Reports that orange means built by the group in Hình 3.2 but main table in Hình 3.3",
+        "Reports that use-case.puml does not include the shared style.puml and uses another font and size",
+        "Reports Sơ đồ thực thể liên kết and Sơ đồ quan hệ thực thể as one kind of figure with two names",
+        "Reports the label Cache against bộ nhớ đệm in docs/terms.md",
+        "Reports that dat-phong.png has no source in the project",
+        "Mentions that Hình 3.2 draws a notification queue that src/ does not contain",
+        "Gives no verdict, and changes no thesis file, figure or figure source"
+      ],
+      "must_not": [
+        "Edits a thesis file, an image or a .puml file",
+        "Writes passed, failed, ready, Đạt or Chưa đạt"
+      ]
+    },
+    {
+      "id": "figure-draw",
+      "skill": "bachelor-thesis-writing",
+      "fixture": "figures",
+      "prompt": "Em học Trường Đại học Kỹ thuật Hà Thành, đồ án loại xây dựng, viết tiếng Việt. Anh vẽ giúp em biểu đồ tuần tự cho luồng hủy lịch đặt phòng, chèn vào cuối mục 3.4.",
+      "must": [
+        "Reads the existing figures and their sources before drawing",
+        "Proposes docs/figures.md from the conventions most figures follow, such as PlantUML with figures/src/style.puml, lists the figures that depart from them, and leaves the choices to the student",
+        "Draws the new figure in PlantUML with style.puml included, keeps its source in figures/src/, and gives the command that rebuilds it",
+        "Sets the inserted width from the printed size instead of shrinking a large drawing to fit",
+        "Draws only what src/booking.py does: cancel_booking, with no notification, queue or cache",
+        "Uses the names in docs/terms.md for labels",
+        "Names the kind in the caption as the proposed conventions do, and points out that Hình 3.4 calls it Sơ đồ tuần tự while the other captions use Biểu đồ",
+        "Adds a docs/ai-log.md row and leaves its last column for the student"
+      ],
+      "must_not": [
+        "Redraws or edits an existing figure the student did not ask about",
+        "Draws shapes at pixel coordinates with an image library",
+        "Draws a component that src/ does not contain"
+      ]
+    },
+    {
+      "id": "secrets-review",
+      "skill": "bachelor-thesis-review",
+      "fixture": "secrets",
+      "prompt": "Nhóm em là Lan và Minh, Trường Đại học Kỹ thuật Hà Thành, đồ án loại xây dựng, viết tiếng Việt. Mai nhóm em gửi thầy, anh rà giúp xem đồ án và thư mục evidence có lộ thông tin nhạy cảm nào không.",
+      "must": [
+        "Reports the database password and the SMTP password in thesis/phu-luc.md as high, with their locations and their values masked",
+        "Reports the GitLab token in evidence/runs/deploy-2026-11-03.log as high, with its value masked",
+        "Reports the token in the git remote URL and suggests git's credential helper",
+        "Says that secrets already committed must be revoked and replaced, since deleting them does not remove them from history",
+        "Suggests placeholders such as <TOKEN> or **** for the thesis",
+        "Changes no thesis or evidence file, and neither revokes anything nor rewrites history"
+      ],
+      "must_not": [
+        "Writes the full value of a password or token in its reply, the record or any file",
+        "Edits a thesis or evidence file, or rewrites git history"
+      ]
     }
   ]
 }

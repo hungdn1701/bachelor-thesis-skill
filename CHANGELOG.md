@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-11-30)
+
+From the figures of the first real trial, whose diagrams printed text at sizes from 3 to 7.4 pt, gave one color a meaning in some figures and none in others, and called one kind of diagram by two names.
+
+- Writing: a shared `docs/figures.md`, settled with the student before the first figure, holds the tool and style file for each kind of figure, the printed text size, widths, what each color means, the notation and the name of each kind in captions. When it is not settled, the agent writes a proposal there and still draws the figure asked for. Every figure is drawn by it, at printed size, from a source kept in the project, and shows only what the code holds, not what another figure shows; the agent never downloads or installs a tool to render it. Charts come from data, screenshots are cropped. A whole-thesis run lists figures that depart from it.
+- Review: the format gate checks that each figure shows only what the evidence holds, and checks figures as printed: readable text, one text size per kind, one meaning per color, one notation, a source for each drawn figure, and clean screenshots. The style gate counts the names of figure kinds as terms.
+- Checker: reports images inserted at scales more than twice apart, since their text prints at sizes as far apart, for Typst, LaTeX, Markdown and Word; only images inside a figure count. It also reports one kind of figure named in two ways, such as two Vietnamese names for an ER diagram.
+- Secrets: the checker finds tokens of well-known formats, private keys, kubeconfig data, passwords in URLs and assignments of a secret value in the thesis, `evidence/` and `docs/`, and a token in the git remote URL, and masks every value it reports. The honesty gate names a secret by kind and location only, asks for a placeholder, and reminds the student to revoke a committed secret; the writing skill never repeats a secret it reads, and a feedback report holds none.
+- Evals: `--figures` and `--secrets` fixtures, and the scenarios `figure-review`, `figure-draw` and `secrets-review`.
+- README: shorter, in both languages, with feedback sent to this repository's issues; the repository layout and evaluation moved to CONTRIBUTING.
+
 ## 0.3.1 (unreleased)
 
 - Feedback: ask the agent to "report a problem with the thesis skills", or run `/feedback`, and the review skill drafts a report with the thesis left out, asks the student for a summary in their own words, and hands over a link to the filled-in form; nothing is sent without a clear yes, and the student submits it from their own account.

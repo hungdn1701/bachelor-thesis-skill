@@ -7,7 +7,8 @@ authors:
   - family-names: "Dang"
     given-names: "Hung N."
     affiliation: "Posts and Telecommunications Institute of Technology (PTIT)"
-version: "0.3.1"
+version: "0.4.0"
+date-released: "2026-11-30"
 license: CC-BY-4.0
 repository-code: "https://github.com/hungdn1701/bachelor-thesis-skill"
 keywords:
