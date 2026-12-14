@@ -1969,6 +1969,13 @@ def collect(root, config):
     if pdf_doc is None and pdf_exists:
         pdf_doc = load_document(root, pdf_rel)
     findings, rows = check_claims(root, config)
+    # A source the configuration lists that no longer exists: often a part deleted while revising.
+    for source in config.get("sources", []):
+        if not os.path.exists(os.path.join(root, source)):
+            findings.append(Finding(
+                "structure", "medium" if config.get("scope") == "full" else "low", source,
+                f"Tệp nguồn {source} ghi trong cấu hình không còn trong dự án; nếu đã xóa khi sửa, kiểm phần đó có bị mất không, rồi sửa danh sách sources.",
+            ))
     findings += check_ai_log(root, config)
     findings += check_signoff(root, config)
     findings += check_review_coverage(root, config)

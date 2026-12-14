@@ -365,6 +365,12 @@ class LostParts(unittest.TestCase):
             self.assertEqual(checker.part_of(title), "Kết luận / Conclusion", title)
         self.assertIsNone(checker.part_of("3.9. Kết luận chương"))
 
+    def test_a_source_listed_in_the_config_and_gone_is_reported(self):
+        ws = Workspace("# Mở đầu\n\nA\n", scope="full", config={"sources": ["thesis/draft.md", "thesis/tom-tat.md"]})
+        self.addCleanup(ws.close)
+        gone = [f for f in ws.findings() if "tom-tat.md" in f.message]
+        self.assertEqual([f.severity for f in gone], ["medium"])
+
     def test_a_renamed_pdf_is_compared_with_the_last_one(self):
         ws = Workspace(None, scope="full")
         self.addCleanup(ws.close)
