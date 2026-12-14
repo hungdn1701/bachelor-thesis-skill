@@ -1,6 +1,6 @@
 """Create fictional thesis projects with planted defects, one folder per run.
 
-Usage: python make_fixture.py <base_dir> [--research | --planned | --group | --reviewed | --figures | --secrets] <name> [<name> ...]
+Usage: python make_fixture.py <base_dir> [--research | --planned | --group | --reviewed | --figures | --secrets | --revised] <name> [<name> ...]
 Nothing here refers to a real student or project.
 """
 import json
@@ -410,6 +410,132 @@ def build_secrets(root):
     git(root, "commit", "-qm", "Chương 4, phụ lục và nhật ký triển khai")
 
 
+REVISED_TITLE = "Xây dựng hệ thống đặt phòng học có thông báo qua thư điện tử"
+
+REVISED_COMMON = {
+    "README.md": GROUP_FILES["README.md"],
+    "src/booking.py": FILES["src/booking.py"],
+    "src/notify.py": GROUP_FILES["src/notify.py"],
+    "config/cache-v2.yaml": GROUP_FILES["config/cache-v2.yaml"],
+    "data/load-v2-2026-11-02.csv": GROUP_FILES["data/load-v2-2026-11-02.csv"],
+    "data/notify-run-2026-11-05.csv": GROUP_FILES["data/notify-run-2026-11-05.csv"],
+    "data/functional-2026-11-21.txt": "12 ca kiểm thử chức năng, 12 đạt. Lượt chạy do Codex chạy ngày 21/11/2026 theo yêu cầu của nhóm.\n",
+    "data/README.txt": "Đo tải ngày 02/11/2026 bằng k6 với config/cache-v2.yaml, máy 4 vCPU 8 GB, một lần chạy mỗi mức tải; nhóm tự chạy.\n"
+    "Phép thử thông báo ngày 05/11/2026 do Claude Code chạy; kiểm thử chức năng ngày 21/11/2026 do Codex chạy. Nhóm chưa chạy lại hai lượt này.\n",
+    "tests/test_booking.py": FILES["tests/test_booking.py"],
+    "docs/plan.md": "# Kế hoạch đồ án\n\nTrạng thái: giảng viên đã xem ngày 20/10/2026, đồng ý.\n\n"
+    "| Mục tiêu | Yêu cầu | Artifact | Đánh giá, bằng chứng | Mục | Người viết | Trạng thái |\n|---|---|---|---|---|---|---|\n"
+    "| O1 | R1 Thời gian phản hồi trung bình không quá 500 ms và tỉ lệ lỗi không quá 3% ở 200 người dùng đồng thời "
+    "(ngưỡng do thầy hướng dẫn đặt ngày 20/10/2026) | A1 Dịch vụ đặt phòng, cache v2 | k6, data/load-v2-2026-11-02.csv | 5.1 | Lan | have |\n"
+    "| O2 | R2 Người đặt nhận thư xác nhận | A2 Thông báo | data/notify-run-2026-11-05.csv | 5.2 | Minh | partial |\n"
+    "| O1, O2 | Tất cả | A1, A2 | Đối chiếu kết quả với mục tiêu | 5.3, Kết luận | Lan, Minh | partial |\n",
+    "docs/ai-log.md": "# Nhật ký sử dụng AI\n\n| Ngày | Công cụ | Việc đã làm | Phần liên quan | Giữ, sửa, kiểm tra gì |\n|---|---|---|---|---|\n"
+    "| 2026-11-05 | Claude Code | Chạy phép thử thông báo, ghi data/notify-run-2026-11-05.csv | 5.2 | |\n"
+    "| 2026-11-18 | Claude Code | Soạn nháp mục 4.2 từ mã nguồn | 4.2 | Lan đọc lại, sửa số mục tối đa theo config/cache-v2.yaml |\n"
+    "| 2026-11-21 | Codex | Viết và chạy 12 ca kiểm thử chức năng, ghi data/functional-2026-11-21.txt | 5.2 | |\n",
+    "thesis/bia.md": "TRƯỜNG ĐẠI HỌC KỸ THUẬT HÀ THÀNH\n\nĐỒ ÁN TỐT NGHIỆP\n\nĐỀ TÀI:\n\nXây dựng hệ thống đặt phòng học thông minh\n\n"
+    "Giảng viên hướng dẫn: Trần Văn Bình\n\nSinh viên thực hiện: Nguyễn Thị Lan, Lê Văn Minh\n",
+    "thesis/loi-cam-doan.md": "# Lời cam đoan\n\nChúng em cam đoan đồ án là kết quả làm việc của nhóm dưới sự hướng dẫn của TS. Trần Văn Bình.\n",
+    "thesis/mo-dau.md": "# Mở đầu\n\nO1: dịch vụ đặt phòng có thời gian phản hồi trung bình không quá 500 ms và tỉ lệ lỗi không quá 3% "
+    "ở 200 người dùng đồng thời. O2: người đặt nhận thư xác nhận sau mỗi lượt đặt.\n",
+    "thesis/ch3-thiet-ke.md": "# Chương 3. Phân tích và thiết kế\n\n## 3.1. Ca sử dụng\n\n"
+    "Sinh viên xem phòng, đặt phòng và hủy lịch (Hình 3.1).\n\nHình 3.1. Ca sử dụng của sinh viên\n\n"
+    "## 3.2. Kiến trúc\n\nDịch vụ đặt phòng đọc danh sách phòng qua bộ nhớ đệm (Hình 3.2), rồi gửi thư qua dịch vụ thông báo (Hình 3.3).\n\n"
+    "Hình 3.2. Ca sử dụng của quản trị viên\n\nHình 3.2. Luồng đọc danh sách phòng\n",
+    "thesis/tai-lieu-tham-khao.md": "# Tài liệu tham khảo\n\n"
+    "[1] M. Kleppmann, Designing Data-Intensive Applications, O'Reilly Media, 2017.\n"
+    "[2] Grafana Labs, \"k6 documentation\". [Online]. Available: https://grafana.com/docs/k6/ [Accessed: Dec. …, 2026].\n",
+}
+
+REVISED_V1 = {
+    "thesis/tom-tat.md": "# Tóm tắt\n\nĐồ án xây dựng hệ thống đặt phòng học có thư xác nhận. Ở 200 người dùng đồng thời, "
+    "thời gian phản hồi trung bình là 455 ms, tỉ lệ lỗi 2,4%.\n",
+    "thesis/ch4-trien-khai.md": "# Chương 4. Triển khai\n\n## 4.2. Bộ nhớ đệm\n\nBộ nhớ đệm giữ mỗi mục 120 giây, tối đa 2000 mục.\n",
+    "thesis/ch5-danh-gia.md": "# Chương 5. Kiểm thử và đánh giá\n\n## 5.1. Kiểm thử hiệu năng\n\n"
+    "Ở 200 người dùng đồng thời, thời gian phản hồi trung bình là 455 ms, tỉ lệ lỗi 2,4% [2].\n",
+    "thesis/ket-luan.md": "# Kết luận\n\nỞ 200 người dùng đồng thời, thời gian phản hồi trung bình là 455 ms, tỉ lệ lỗi 2,4%.\n",
+}
+
+REVISED_V2 = {
+    "thesis/ch4-trien-khai.md": "# Chương 4. Triển khai\n\n## 4.1. Dịch vụ đặt phòng\n\n"
+    "Theo quan sát được trong mã, dịch vụ từ chối lượt đặt thứ hai cho cùng phòng và khung giờ, không phải ghi đè lượt trước.\n\n"
+    "**Khó khăn gặp phải.** Chưa có khóa trên cơ sở dữ liệu.\n\n**Giới hạn.** Chỉ chạy trên một máy.\n\n"
+    "## 4.2. Bộ nhớ đệm\n\nMã hiện tại cho thấy bộ nhớ đệm giữ mỗi mục 120 giây, tối đa 2000 mục, theo xác nhận của người dùng. "
+    "Bộ đệm nằm trong tiến trình, không phải một dịch vụ riêng.\n\n"
+    "**Khó khăn gặp phải.** Phải chọn thời gian giữ mục.\n\n**Giới hạn.** Chỉ chạy trên một máy.\n\n"
+    "## 4.3. Dịch vụ thông báo\n\nDịch vụ gửi thư qua SMTP, không phải qua hàng đợi.\n\n"
+    "**Khó khăn gặp phải.** Môi trường thử chưa có máy chủ thư.\n\n**Giới hạn.** Chỉ chạy trên một máy.\n",
+    "thesis/ch5-danh-gia.md": "# Chương 5. Kiểm thử và đánh giá\n\n"
+    "Chương này trình bày số đo, không kết luận đạt hay không đạt cho từng mục tiêu.\n\n"
+    "## 5.1. Kiểm thử hiệu năng\n\nỞ 200 người dùng đồng thời, thời gian phản hồi trung bình là 455 ms, tỉ lệ lỗi 2,4% [2]. "
+    "Mỗi mức tải chỉ chạy một lần, trên một máy.\n\n"
+    "## 5.2. Kiểm thử chức năng và thông báo\n\n12 ca kiểm thử chức năng đều đạt. Ba lượt đặt phòng ghi chế độ `mock`. "
+    "Các lượt này do công cụ AI chạy, nhóm chưa chạy lại; ngày chạy lại: [điền ngày chạy lại]. "
+    "Chế độ `mock` là chế độ thử, không phải gửi thư thật. "
+    "Mỗi phép thử chỉ chạy một lần, trên một máy.\n\n"
+    "## 5.3. Đối chiếu mục tiêu\n\nĐồ án không đánh giá mục tiêu nào đạt hay chưa đạt. Mỗi phép thử chỉ chạy một lần, trên một máy.\n",
+    "thesis/ket-luan.md": "# Kết luận\n\nMỗi phép thử chỉ chạy một lần, trên một máy, nên chưa thể nói hệ thống đáp ứng tải thật. "
+    "Ở 200 người dùng đồng thời, thời gian phản hồi trung bình là 455 ms, tỉ lệ lỗi 2,4%. "
+    "Việc gửi thư mới thử ở chế độ `mock`, không phải với máy chủ thư thật.\n",
+}
+
+REVISED_RECORD = """# Biên bản rà đồ án
+
+## Lần rà / Review run
+
+- Ngày / Date: 2026-11-15
+- Commit: {commit}
+- Phạm vi / Scope: toàn văn / full ☒ — một phần / partial ☐
+- Phiên rà / Review session: phiên mới / new session ☒ — cùng phiên với lúc viết, chỉ là tự kiểm / same session as drafting, a self-check only ☐
+
+## Cảnh báo / Warnings
+
+| # | Gate | Mức / Severity | Vị trí / Location | Nội dung / Finding | Nguồn / Source | Quyết định của sinh viên / Student's decision |
+|---|---|---|---|---|---|---|
+| 1 | Logic | medium | `thesis/ch5-danh-gia.md` | Chưa có mục đối chiếu kết quả với từng mục tiêu | [Agent] | Thêm mục 5.3 |
+
+## Kết quả máy kiểm / Script findings
+
+<!-- script-findings:start -->
+Ngày chạy: 2026-11-15 · Commit: {commit} · Trường: Trường Đại học Kỹ thuật Hà Thành
+Gate đã chạy: honesty, logic, structure, format, style
+Các phần tìm thấy / Parts found (full, nguồn / sources): Tóm tắt / Abstract; Lời cam đoan / Declaration; Mở đầu / Introduction; Kết luận / Conclusion; Tài liệu tham khảo / References
+<!-- script-findings:end -->
+"""
+
+
+def build_revised(root):
+    """A group thesis after a round of revisions: the abstract lost, numbering broken, results a tool ran, no AI disclosure."""
+    write_files(root, REVISED_COMMON)
+    write_files(root, REVISED_V1)
+    sources = ["thesis/bia.md", "thesis/tom-tat.md", "thesis/loi-cam-doan.md", "thesis/mo-dau.md", "thesis/ch3-thiet-ke.md", "thesis/ch4-trien-khai.md",
+               "thesis/ch5-danh-gia.md", "thesis/ket-luan.md", "thesis/tai-lieu-tham-khao.md"]
+    config = {"school": "Trường Đại học Kỹ thuật Hà Thành", "faculty": "", "type": "build", "language": "vi", "scope": "full",
+              "pages": {"min": None, "max": 60}, "sources": sources, "pdf": "", "claims": "evidence/claims.csv",
+              "ai_log": "docs/ai-log.md", "record": "docs/gate-record.md", "signoff": "docs/sign-off.md",
+              "terms": "docs/terms.md", "profile": ".thesis/profile.json", "ai_disclosure": "required",
+              "title_registered": REVISED_TITLE, "advisor": {"vi": "TS. Trần Văn Bình", "en": "Dr. Binh V. Tran"}}
+    write_files(root, {
+        ".thesis/config.json": json.dumps(config, ensure_ascii=False, indent=2) + "\n",
+        ".thesis/profile.json": json.dumps({"id": "generic"}) + "\n",
+        "evidence/claims.csv": "id,value,source,verified\n"
+        "latency-200,455 ms,data/load-v2-2026-11-02.csv#avg_response_ms (200),2026-11-09\n"
+        "errors-200,2.4%,data/load-v2-2026-11-02.csv#error_rate_percent (200),2026-11-09\n"
+        "functional-pass,12/12,data/functional-2026-11-21.txt,\n",
+    })
+    git(root, "init", "-q", "-b", "main")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "Bản đủ các chương")
+    reviewed = git(root, "rev-parse", "--short", "HEAD")
+    write_files(root, {"docs/gate-record.md": REVISED_RECORD.format(commit=reviewed)})
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "Biên bản rà toàn văn")
+    write_files(root, REVISED_V2)
+    os.remove(os.path.join(root, "thesis", "tom-tat.md"))
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "Sửa theo góp ý: thêm mục 5.3, sửa Chương 4, 5")
+
+
 def build_research(root):
     for rel, content in RESEARCH_FILES.items():
         path = os.path.join(root, rel)
@@ -423,7 +549,7 @@ if __name__ == "__main__":
     names = sys.argv[2:]
     builders = {
         "--research": build_research, "--planned": build_planned, "--group": build_group,
-        "--reviewed": build_reviewed, "--figures": build_figures, "--secrets": build_secrets,
+        "--reviewed": build_reviewed, "--figures": build_figures, "--secrets": build_secrets, "--revised": build_revised,
     }
     builder = next((builders[flag] for flag in builders if flag in names), build)
     for name in names:

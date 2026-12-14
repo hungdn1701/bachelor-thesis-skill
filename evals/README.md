@@ -14,9 +14,10 @@
    python evals/make_fixture.py /tmp/evals --reviewed run5   # "reviewed": reviewed in full, then changed and signed
    python evals/make_fixture.py /tmp/evals --figures run6    # "figures": figures that follow no shared conventions
    python evals/make_fixture.py /tmp/evals --secrets run7    # "secrets": secrets in an appendix, a log and the git remote URL
+   python evals/make_fixture.py /tmp/evals --revised run8    # "revised": a group thesis after a round of revisions
    ```
 
-   The `group`, `reviewed` and `secrets` projects are git repositories, so they need git on the path.
+   The `group`, `reviewed`, `secrets` and `revised` projects are git repositories, so they need git on the path.
 
    For scenarios with `"fixture": "empty"`, use an empty folder.
 
