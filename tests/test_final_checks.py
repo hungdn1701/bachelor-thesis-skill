@@ -343,6 +343,26 @@ class LostParts(unittest.TestCase):
         write(ws.root, ws.source, "# Mở đầu\n\nC\n")
         self.assertNotIn("không thấy", self.run_cli(ws.root).stdout)
 
+    def test_conclusion_titles_with_a_second_part_are_found(self):
+        for title in ("KẾT LUẬN, KIẾN NGHỊ", "Kết luận, hạn chế và hướng phát triển", "Kết luận và đề xuất"):
+            self.assertEqual(checker.part_of(title), "Kết luận / Conclusion", title)
+        self.assertIsNone(checker.part_of("3.9. Kết luận chương"))
+
+    def test_a_renamed_pdf_is_compared_with_the_last_one(self):
+        ws = Workspace(None, scope="full")
+        self.addCleanup(ws.close)
+        block = (
+            f"{checker.RECORD_START}\nNgày chạy: 2026-12-01\n"
+            "Các phần tìm thấy / Parts found (full, dist/do-an-r0.pdf): Tóm tắt / Abstract; Mở đầu / Introduction\n"
+            f"{checker.RECORD_END}\n"
+        )
+        write(ws.root, "docs/gate-record.md", block)
+        config = {"scope": "full", "record": "docs/gate-record.md"}
+        lost = checker.check_lost_parts(ws.root, config, ["Mở đầu / Introduction"], "dist/do-an-r1.pdf")
+        self.assertEqual(len(lost), 1)
+        self.assertIn("do-an-r0.pdf", lost[0].message)
+        self.assertEqual(checker.check_lost_parts(ws.root, config, ["Mở đầu / Introduction"], "nguồn / sources"), [])
+
 
 class TableOfContents(unittest.TestCase):
     PAGES = [

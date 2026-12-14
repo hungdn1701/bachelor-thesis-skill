@@ -83,7 +83,7 @@ PARTS = tuple(
         ("Danh mục bảng / List of tables", r"danh (?:mục|sách) (?:các )?bảng(?: biểu)?|list of tables"),
         ("Viết tắt / Abbreviations", r"(?:danh (?:mục|sách)|bảng) (?:các )?(?:từ |chữ )?(?:viết tắt|ký hiệu)(?: và (?:chữ viết tắt|từ viết tắt|thuật ngữ|ký hiệu))?|(?:danh (?:mục|sách) )?thuật ngữ(?: và (?:từ|chữ) viết tắt)?|(?:list of )?(?:abbreviations|acronyms|symbols)(?: and (?:abbreviations|acronyms))?"),
         ("Mở đầu / Introduction", r"(?:lời )?mở đầu|lời nói đầu|introduction"),
-        ("Kết luận / Conclusion", r"kết luận(?: (?:chung|và (?:hướng phát triển|kiến nghị)))?|conclusions?(?: and future work)?"),
+        ("Kết luận / Conclusion", r"kết luận(?: chung)?(?:(?:,| và) (?:hạn chế|kiến nghị|đề xuất|đề nghị|hướng phát triển)(?:(?:,| và) (?:hạn chế|kiến nghị|đề xuất|đề nghị|hướng phát triển))*)?|conclusions?(?:,? (?:and )?(?:limitations|recommendations|future work))*"),
         ("Tài liệu tham khảo / References", r"(?:danh mục )?tài liệu tham khảo|references|bibliography"),
         ("Phụ lục / Appendix", r"(?:phụ lục|appendi(?:x|ces))\b.*"),
     )
@@ -1756,11 +1756,16 @@ def check_lost_parts(root, config, parts, source):
     with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
         block = re.search(re.escape(RECORD_START) + r"(.*?)" + re.escape(RECORD_END), handle.read(), re.S)
     previous = PARTS_LINE.search(block.group(1)) if block else None
-    if not previous or previous.group("scope") != "full" or previous.group("source") != source:
+    if not previous or previous.group("scope") != "full":
+        return []
+    # A PDF is compared with the last PDF even when the export was renamed ("r0" to "r1"); sources with sources.
+    before = previous.group("source")
+    if before != source and not (before.lower().endswith(".pdf") and source.lower().endswith(".pdf")):
         return []
     date = re.search(r"Ngày chạy: (\S+)", block.group(1))
+    when = f"{date.group(1) if date else '?'}, {before}"
     return [
-        Finding("structure", "medium", source, f"Phần '{label}' có ở lần chạy trước ({date.group(1) if date else '?'}), nay không thấy; kiểm xem có bị mất khi sửa không.")
+        Finding("structure", "medium", source, f"Phần '{label}' có ở lần chạy trước ({when}), nay không thấy; kiểm xem có bị mất khi sửa không.")
         for label in previous.group("parts").split("; ")
         if label and label != "-" and label not in parts
     ]
