@@ -9,9 +9,13 @@ The word lists in `data/style-terms.json` give candidates. A hit is a reason to 
 ## Leftovers from a chat or a workflow (`high`)
 
 - Assistant phrases: "Chắc chắn rồi!", "Dưới đây là", "Certainly!", "Here is the".
-- Text addressed to someone: "như bạn yêu cầu", "code bạn đã gửi", "as you requested".
+- Text addressed to someone: "như bạn yêu cầu", "code bạn đã gửi", "as you requested", and an agent's words to its user that slipped into the thesis: "theo xác nhận của người dùng", "do nhóm cung cấp trong trao đổi bổ sung", "theo yêu cầu của nhóm".
 - Draft marks: `TODO`, `[MISSING]`, Markdown symbols in a Word file.
 - Process notes: file paths, commit hashes or tool names that serve the writer rather than the reader.
+
+## An outsider's voice (`medium`)
+
+The thesis reads like a review of someone else's code: "quan sát được trong mã", "mã hiện tại xác định…", "the code shows". This happens when an agent writes the thesis by reading the repository. Suggest the author's voice, stating the design: "dịch vụ từ chối lượt đặt thứ hai".
 
 ## Inflated claims (`medium`)
 
@@ -36,7 +40,9 @@ Report these only when they recur:
 - Dashes used for asides, and semicolons chaining clauses.
 - Bold lead-ins on every list item, and lists where a paragraph would argue better.
 - Several names for one concept in a paragraph.
-- The same limit stated again in section after section, instead of once for the chapter.
+- The same limit stated again in section after section, instead of once for the chapter. In three or more places, including the abstract and the conclusion, it is `medium`: suggest stating it once in full, with one sentence in the abstract and the conclusion.
+- "X, không phải Y" or "X, not Y" as a habit. The script counts it.
+- The same bold subheadings, such as "Khó khăn gặp phải", "Giới hạn", under every section of a chapter. The script reports them.
 - Sentences about what the text does not do, such as "this section does not judge whether the objective is met".
 - A member of a group named in the body, such as "according to Lan".
 - Sentences too long to read aloud.
@@ -50,7 +56,7 @@ Report these only when they recur:
 
 - Bounding words: "có thể", "trong điều kiện thử nghiệm", "suggests", "in this test". Removing them turns an observation into a stronger claim.
 - Scope statements and stated limits, said once where they belong. When a repeated limit is removed, it must still be stated somewhere.
-- An AI-use disclosure required by the school.
+- An AI-use disclosure required by the school or the advisor, including tool names in it.
 - A tool name when the tool is the subject of the thesis.
 - Terms of art that look like jargon, and "state of the art" when describing the literature.
 - Introductory roadmap sentences, where the school's convention expects them.

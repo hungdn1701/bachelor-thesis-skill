@@ -29,6 +29,8 @@ Use `references/structure-build.md` or `references/structure-research.md` to see
 
 For each threshold, ask what it rests on: a real need, a rule, a comparable system. With no basis, write `[MISSING: basis for this target]`. Do not choose a value yourself, even to be helpful, and never one that fits the results.
 
+A target marked `post hoc` still needs a conclusion. Dropping targets leaves the evaluation unable to say whether an objective was met, and the thesis must say that for each one. Prefer an outside reference, such as a standard, the client's requirement or a comparable system, and plan one sentence in the evaluation chapter saying the target was set after the measurement.
+
 ## 4. List the gaps
 
 Every `partial` or `missing` row goes in the gap list with what is needed and where it would come from. Do not fill a gap with planned text.

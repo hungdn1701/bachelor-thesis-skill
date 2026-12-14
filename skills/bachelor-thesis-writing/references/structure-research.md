@@ -10,6 +10,6 @@ The main result answers a question through experiments or analysis. The chain th
 | 3. Method | How the question will be answered, and why this way | Design, variables, metrics, baselines, alternatives considered, comparisons fixed before results are seen | Describing the method without justifying it |
 | 4. Experimental setup | Enough detail to repeat the work | Data source and splits, hardware, software versions, parameters, seeds, number of runs, commands | Data whose origin cannot be traced |
 | 5. Results and discussion | The answer to each question | Results per RQ, variation or intervals, statistical tests where claimed, negative results, comparison with prior work on the same measure, threats to validity | Interpreting one run as a general result |
-| Conclusion | The answer, in brief | An answer to each RQ, limits, future work. No new claims | Stronger wording than chapter 5 |
+| Conclusion | The answer, in brief | An answer to each RQ, then limits in a sentence each, future work. No new claims | Stronger wording than chapter 5 |
 
 For a group thesis, add a work division stating who did what, and make sure it matches the project history.

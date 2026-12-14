@@ -20,13 +20,15 @@ Open the report by naming the basis and its status. A profile is not an official
 | Line and paragraph spacing, indents | Inspect the document; a `.docx` may override styles directly |
 | Page numbers: position, style change between front matter and body | Inspect the PDF pages |
 | Length | Script: the PDF's page count against `pages` in `.thesis/config.json`, which the school or advisor set. Say what the limit counts, if known, and ask when it is not |
-| Cover and title page fields | Compare with the profile. Check that placeholders are gone |
+| Cover and title page fields | Compare with the profile. Check that placeholders are gone. Script: the title against `title_registered` and `title_en`, the advisor against `advisor` in `.thesis/config.json`: `high` when different, `medium` for a missing degree. When these are empty, ask for them |
 | Order of front matter | Compare with the profile |
 | Captions: tables above, figures below, numbering by chapter | Sample every chapter |
 | Equations | Numbered and consistent |
 | Reference style | One style throughout; every entry complete |
 | Headings use real heading styles, so the table of contents can update | Script reports heading structure in `.docx` |
-| Markdown symbols or draft marks left in the document | Script |
+| The table of contents and the lists of figures and tables show the pages the headings are on | Script, on the PDF: `medium`. Update all fields just before exporting |
+| Editing left in the export: tracked changes, highlight, strike, PDF annotations | Script, in `.docx` and PDF: `medium`. Accept or reject every change and remove highlights before exporting |
+| Markdown symbols or draft marks left in the document, such as `[điền …]`, `[Thêm hình]`, `[Đạt / Chưa]`, `[Accessed: …]` | Script |
 
 ## Figures
 
@@ -49,5 +51,5 @@ Labels and the names of figure kinds in captions are terms: check them in gate 5
 ## Limits
 
 - Say what you checked and how. If you could only read the file structure, say the file should also be opened in its own editor, because display can differ.
-- If there is no PDF, say that page-level checks were skipped.
+- If there is no PDF, say that page-level checks were skipped. With a PDF, the script reads its text with PyMuPDF or `pdftotext`, and says so when it cannot.
 - Inspect a page of each kind: cover, front matter, chapter opening, body with figure, references, appendix.
