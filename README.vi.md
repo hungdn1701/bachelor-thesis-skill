@@ -25,9 +25,14 @@ Với Claude Code, nên cài dạng plugin để có thêm các lệnh. Từ ter
 claude plugin install bachelor-thesis --marketplace hungdn1701/bachelor-thesis-skill
 ```
 
-hoặc trong Claude Code, gõ `/plugin marketplace add hungdn1701/bachelor-thesis-skill`, rồi `/plugin install bachelor-thesis@bachelor-thesis-skill`.
+hoặc trong Claude Code, gõ `/plugin marketplace add hungdn1701/bachelor-thesis-skill`, rồi `/plugin install bachelor-thesis@bachelor-thesis-skill`. Để cập nhật plugin, làm mới marketplace, rồi cập nhật plugin và khởi động lại Claude Code:
 
-Cũng có thể chép các thư mục trong `skills/` vào thư mục skill của agent; mỗi thư mục dùng được độc lập. Script rà cần Python 3.9 trở lên. Không có Python thì việc rà chỉ dựa vào đọc văn bản.
+```bash
+claude plugin marketplace update bachelor-thesis-skill
+claude plugin update bachelor-thesis@bachelor-thesis-skill
+```
+
+Cũng có thể chép các thư mục trong `skills/` vào thư mục skill của agent; mỗi thư mục dùng được độc lập. Script rà cần Python 3.9 trở lên. Không có Python thì việc rà chỉ dựa vào đọc văn bản. Để đọc PDF, script dùng PyMuPDF nếu đã cài (`pip install pymupdf`), nếu không thì dùng `pdftotext` của Poppler; không có cả hai thì script báo đã bỏ qua PDF.
 
 ## Sử dụng
 
@@ -40,7 +45,7 @@ Nói việc cần làm, hoặc gõ lệnh. Trên Claude Code, lệnh có dạng 
 | Viết | `/write` | "Viết mục 5.1 từ `data/`." | Viết từ bằng chứng thật và ghi lại phần AI tham gia. `/write auto` viết một chương, `/write all` viết cả quyển, mỗi chế độ chạy sau một lần đồng ý rõ ràng |
 | Rà | `/review` | "Rà cả đồ án giúp em." | Đọc qua năm gate: trung thực, logic, bố cục, trình bày, văn phong. Chỉ cảnh báo, không sửa bài, không kết luận đạt hay không đạt |
 | Bảo vệ | `/defense` | "Luyện bảo vệ Chương 5." | Hội đồng giả chất vấn các khẳng định bằng chính bằng chứng của sinh viên |
-| Bản cuối | `/final` | "Trước khi nộp còn thiếu gì?" | Liệt kê mọi việc còn mở, kể cả phần thay đổi chưa qua lần rà nào |
+| Bản cuối | `/final` | "Trước khi nộp còn thiếu gì?" | Liệt kê mọi việc còn mở: phần thay đổi chưa qua lần rà nào, kết quả do công cụ chạy mà sinh viên chưa chạy lại, phần bị mất khi sửa, và những gì cần dọn trước khi xuất PDF |
 
 Mới có ý tưởng hoặc chỉ có mối quan tâm thì bắt đầu ở `/idea`. Đã được giao đề tài hoặc đã làm xong phần việc thì bắt đầu ở `/plan`.
 
@@ -49,14 +54,14 @@ Mới có ý tưởng hoặc chỉ có mối quan tâm thì bắt đầu ở `/i
 - **Đề tài, kết quả và kết luận.** Skill không bịa số liệu, kết quả, trích dẫn hay xác nhận. Giá trị nào chưa có nguồn thì ghi `[MISSING: ...]`.
 - **Chữ ký.** Trước khi gộp, gửi giảng viên hay chốt một phiên bản, sinh viên tự đọc phần thay đổi và tự thêm một dòng vào `docs/sign-off.md`. Skill không ký, không gộp, không gắn tag thay sinh viên.
 - **Đánh giá cuối cùng.** Rà trong phiên mới, và rà cả quyển trước khi gửi. Skill chỉ đưa cảnh báo; đồ án đã sẵn sàng chưa, có đúng quy định của trường không là việc giảng viên và hội đồng kết luận.
-- **Ghi nhận trung thực việc dùng AI.** Skill ghi phần mình làm vào `docs/ai-log.md` và không giúp né công cụ phát hiện AI.
+- **Ghi nhận trung thực việc dùng AI.** Skill ghi phần mình làm vào `docs/ai-log.md` và không giúp né công cụ phát hiện AI. Khi trường hoặc giảng viên hướng dẫn yêu cầu mục khai báo sử dụng AI trong quyển, như các tạp chí, skill soạn bản nháp mục đó từ nhật ký để sinh viên hoàn thiện.
 
 ## Các tệp trong dự án
 
 | Tệp | Chứa gì |
 |---|---|
 | `docs/proposal.md`, `docs/plan.md`, `docs/decisions.md` | Ý tưởng, chuỗi từ mục tiêu tới mục viết, số trang dự kiến, lý do của từng lựa chọn |
-| `.thesis/` | Trường, loại đồ án, ngôn ngữ, giới hạn trang, căn cứ trình bày |
+| `.thesis/` | Trường, loại đồ án, ngôn ngữ, giới hạn trang, căn cứ trình bày, tên đề tài đã đăng ký, giảng viên hướng dẫn, và việc có phải khai báo sử dụng AI trong quyển không |
 | `evidence/claims.csv` | Từng con số trong đồ án và nguồn của nó |
 | `docs/terms.md` | Mỗi khái niệm một cách gọi, dùng chung cho mọi người viết |
 | `docs/figures.md` | Một bộ quy ước cho mọi hình: công cụ, cỡ chữ, màu và nghĩa của màu, ký hiệu |
