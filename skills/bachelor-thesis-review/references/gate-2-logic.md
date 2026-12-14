@@ -16,7 +16,7 @@ Fill in this table in the report, with one row per objective or research questio
 | Research question | Method | Experiment | Result | Discussion | Conclusion | Same strength? |
 |---|---|---|---|---|---|---|
 
-For a partial review, fill in only what the provided text covers and say so.
+Start the chain from the title: it is the first promise the committee reads. For a partial review, fill in only what the provided text covers and say so.
 
 ## Failure modes
 
@@ -27,6 +27,8 @@ For a partial review, fill in only what the provided text covers and say so.
 | Widened abstract | The abstract claims more than the results chapter |
 | Conclusion drift | A conclusion that appears nowhere in the results |
 | Unmeasured criterion | "Meets the requirement" with no stated target |
+| No conclusion per objective | The evaluation chapter or the conclusion declines to say whether each objective was met, often citing a rule against verdicts. That rule binds the reviewer; the thesis sets each result against its target. `medium` |
+| Title promises more than the results | The title, the objectives and the claimed contributions do not describe the same work. Suggest adding the missing work or results for the registered title; a new title goes through the faculty's procedure, if the advisor decides on one. `medium` |
 
 ## Abstract and conclusion
 

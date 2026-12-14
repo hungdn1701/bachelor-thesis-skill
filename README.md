@@ -25,9 +25,14 @@ In Claude Code, install the plugin instead to get the commands too. From a termi
 claude plugin install bachelor-thesis --marketplace hungdn1701/bachelor-thesis-skill
 ```
 
-or inside Claude Code, `/plugin marketplace add hungdn1701/bachelor-thesis-skill`, then `/plugin install bachelor-thesis@bachelor-thesis-skill`.
+or inside Claude Code, `/plugin marketplace add hungdn1701/bachelor-thesis-skill`, then `/plugin install bachelor-thesis@bachelor-thesis-skill`. To update the plugin, refresh the marketplace, then the plugin, and restart Claude Code:
 
-You can also copy the folders in `skills/` into your agent's skills directory; each works on its own. The review script needs Python 3.9 or later. Without Python, the review reads the text only.
+```bash
+claude plugin marketplace update bachelor-thesis-skill
+claude plugin update bachelor-thesis@bachelor-thesis-skill
+```
+
+You can also copy the folders in `skills/` into your agent's skills directory; each works on its own. The review script needs Python 3.9 or later. Without Python, the review reads the text only. To read a PDF, the script uses PyMuPDF if it is installed (`pip install pymupdf`), otherwise `pdftotext` from Poppler; with neither, it says it skipped the PDF.
 
 ## Use
 
@@ -40,7 +45,7 @@ Say what you need, or run a command. In Claude Code the commands are `/bachelor-
 | Write | `/write` | "Write section 5.1 from `data/`." | Drafts from real evidence and logs the use of AI. `/write auto` writes a chapter and `/write all` the whole thesis, each after one clear yes |
 | Review | `/review` | "Review the whole thesis." | Reads through five gates: honesty, logic, structure, format, style. It warns, never edits, and gives no verdict |
 | Defense | `/defense` | "Rehearse my defense on chapter 5." | A mock committee tests your claims against your evidence |
-| Final | `/final` | "What is still open before I submit?" | Lists every open item, including changes no review has read |
+| Final | `/final` | "What is still open before I submit?" | Lists every open item: changes no review has read, results a tool ran that you have not rerun, parts lost while revising, and what to clean before exporting the PDF |
 
 Start at `/idea` with an idea or only an interest, and at `/plan` when the topic is assigned or the work is done.
 
@@ -49,14 +54,14 @@ Start at `/idea` with an idea or only an interest, and at `/plan` when the topic
 - **The topic, the results and the conclusions.** The skills invent no numbers, results, citations or approvals. A value they cannot source becomes `[MISSING: ...]`.
 - **Your signature.** Before a version is merged, sent to your advisor or finalized, you read the changes and add a row to `docs/sign-off.md` yourself. The skills never sign, merge or tag for you.
 - **The judgement.** Review in a new session, and review the whole thesis before sending it. The skills give warnings; whether the thesis is ready, or follows a school rule, is for your advisor and committee to say.
-- **An honest record of AI use.** The skills log their work in `docs/ai-log.md` and do not help evade AI detectors.
+- **An honest record of AI use.** The skills log their work in `docs/ai-log.md` and do not help evade AI detectors. When your school or advisor asks for a declaration of AI use in the thesis, as journals do, they draft it from that log for you to complete.
 
 ## Files in your project
 
 | File | Holds |
 |---|---|
 | `docs/proposal.md`, `docs/plan.md`, `docs/decisions.md` | The idea, the chain from objectives to sections, the page budget, and the reason behind each choice |
-| `.thesis/` | School, thesis type, language, page limits and format basis |
+| `.thesis/` | School, thesis type, language, page limits, format basis, the registered title, the advisor, and whether a declaration of AI use is required |
 | `evidence/claims.csv` | Each number in the thesis and its source |
 | `docs/terms.md` | One name for each concept, shared by everyone who writes |
 | `docs/figures.md` | One set of conventions for every figure: tools, text size, colors and their meaning, notation |

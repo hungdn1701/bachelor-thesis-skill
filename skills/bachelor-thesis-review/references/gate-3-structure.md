@@ -18,8 +18,10 @@ A school rule overrides these names and this order.
 | A section with a single subsection | `medium`; each group needs at least two |
 | Headings deeper than four levels | `low` |
 | Stubs and unfinished text | `high` if a claimed section is empty; `[MISSING]` markers go in gate 1 |
-| Every figure and table is introduced, then interpreted | `medium`; `high` if the text refers to one that does not exist |
-| Numbering of figures and tables is continuous within each chapter | `medium` |
+| Every figure and table is introduced, then interpreted | `medium`; `high` if the text refers to one that does not exist. Script, also on a PDF |
+| Numbering of figures and tables is continuous within each chapter, with each number used once | Script. `medium` for a skipped number; for a number used twice, `high` when the text cites it, since the reader cannot tell which one is meant |
+| Word field errors printed in the document, such as "Error! Bookmark not defined" or "Error! Reference source not found" | Script. `high`: a cross-reference or a list entry points to something deleted |
+| A part found at the last full run is gone now, such as the abstract | Script, from the record. `medium`; revisions drop parts nobody looks for |
 | Balance across chapters | `low` if theory takes more of the body than the student's own work |
 | Abbreviations list matches usage | `low` |
 | Appendices support the body and are not longer than it | `low` |

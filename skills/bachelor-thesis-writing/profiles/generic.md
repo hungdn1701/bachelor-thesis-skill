@@ -5,7 +5,8 @@
 Conservative suggestions the student may follow until a rule is found:
 
 - A4, a serif font at 12–13 pt, wider left margin for binding, numbered pages.
-- Parts in this order: cover, abstract, declaration, contents, abbreviations, introduction, chapters, conclusion, references, appendices.
+- Parts in this order: cover, abstract, declaration, contents, abbreviations, introduction, chapters, conclusion, references, appendices. A declaration of AI use, when the school or advisor asks for one, follows the declaration.
+- The title exactly as registered, and the advisor's name with their degree, on the cover and the title pages.
 - Chapters and sections numbered with Arabic numerals; figures and tables numbered within each chapter.
 - Table captions above, figure captions below.
 - One reference style used consistently, with every source cited and every citation listed.

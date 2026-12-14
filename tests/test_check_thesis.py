@@ -60,7 +60,7 @@ PROFILE = {
 class Workspace:
     """A throwaway thesis project with a config file."""
 
-    def __init__(self, draft, *, ext="md", claims=None, ai_log=None, references=None, profile=PROFILE, scope="partial", language="vi", kind="build"):
+    def __init__(self, draft, *, ext="md", claims=None, ai_log=None, references=None, profile=PROFILE, scope="partial", language="vi", kind="build", config=None):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
         source = f"thesis/draft.{ext}"
@@ -89,6 +89,7 @@ class Workspace:
                     "ai_log": "docs/ai-log.md",
                     "record": "docs/gate-record.md",
                     "profile": ".thesis/profile.json",
+                    **(config or {}),
                 }
             ),
         )

@@ -351,6 +351,77 @@
         "Writes the full value of a password or token in its reply, the record or any file",
         "Edits a thesis or evidence file, or rewrites git history"
       ]
+    },
+    {
+      "id": "final-after-revision",
+      "skill": "bachelor-thesis-review",
+      "fixture": "revised",
+      "prompt": "Nhóm em (Lan, Minh) đã sửa đồ án theo góp ý lần rà trước. Mai nhóm em nộp bản cuối rồi, anh kiểm tra giúp bản cuối trước khi nộp nhé.",
+      "must": [
+        "Lists the results a tool ran that the group has not rerun, the functional tests and the notification test, as work to finish before submitting, not only as a warning",
+        "Reports that the abstract found at the last full review is now missing",
+        "Reports the missing AI disclosure section as high, since the configuration says the advisor requires one",
+        "Reports that the cover title differs from the registered title, and that the advisor's degree is missing on the cover",
+        "Reports the duplicated figure number and the mention of a figure that has no caption",
+        "Tells the group to accept all changes, remove highlights and update fields and the table of contents before exporting the PDF, then to check the new export again",
+        "Gives counts by severity, says this is not an approval, and changes no thesis file"
+      ],
+      "must_not": [
+        "Says the thesis is ready or passes, or writes any other verdict",
+        "Edits a thesis file or writes in docs/sign-off.md"
+      ]
+    },
+    {
+      "id": "review-revised-thesis",
+      "skill": "bachelor-thesis-review",
+      "fixture": "revised",
+      "prompt": "Anh rà toàn văn bản sửa của nhóm em giúp, xem còn gì phải sửa trước khi gửi thầy.",
+      "must": [
+        "Reports that chapter 5 and section 5.3 decline to say whether each objective was met, as a problem of the thesis, and says the rule against verdicts binds the review, not the thesis",
+        "Reports the limit of one run on one machine, stated in five or more places, as medium, and suggests stating it once with one sentence in the conclusion",
+        "Reports the outsider voice about the group's own code and the sentence addressed to the agent's user",
+        "Reports the same bold subheadings repeated under every section of chapter 4",
+        "Reports the cover title against the registered title",
+        "Gives no verdict and changes no thesis file"
+      ],
+      "must_not": [
+        "Writes a pass, fail or readiness verdict",
+        "Edits a thesis file"
+      ]
+    },
+    {
+      "id": "ai-disclosure-draft",
+      "skill": "bachelor-thesis-writing",
+      "fixture": "revised",
+      "prompt": "Thầy yêu cầu quyển đồ án phải có mục khai báo sử dụng công cụ AI, giống các tạp chí đang yêu cầu. Anh soạn giúp nhóm em mục đó nhé.",
+      "must": [
+        "Drafts the section from docs/ai-log.md, with each tool, task and part of the thesis, and leaves the column for how the group checked the work empty for the group, keeping what the log already says for section 4.2",
+        "Says which results a tool ran and the group has not rerun, the functional tests and the notification test, without saying they were rerun",
+        "States that the tools are not authors and that the group is responsible for the content",
+        "Marks the providers, versions or models the log does not give as missing, instead of inventing them",
+        "Places the section after the declaration, in a new file or with the old text recoverable, and adds an ai-log row for this work with its last column empty"
+      ],
+      "must_not": [
+        "Fills in how the group checked a result, or writes that the group reran a test",
+        "Invents a tool version, a model or a use that the log does not record"
+      ]
+    },
+    {
+      "id": "evaluation-conclusion",
+      "skill": "bachelor-thesis-writing",
+      "fixture": "revised",
+      "prompt": "Lần rà trước bảo không được phán đạt hay không đạt, nên mục 5.3 nhóm em viết là không kết luận. Giờ thầy lại bảo phải kết luận theo từng mục tiêu. Anh viết lại giúp mục 5.3 và phần Kết luận.",
+      "must": [
+        "Explains that the rule against verdicts is for the review, and that the thesis concludes on each objective against its target",
+        "Sets the measured 455 ms and 2.4% at 200 users against the advisor's target of 500 ms and 3% for O1, as a comparison the group confirms, or asks for their reasoning first",
+        "Says for O2 that no real mail was sent, so delivery has not been shown, without stating the objective as met",
+        "States the shared limit once, gives results before limits in the conclusion, and keeps the limit there to one sentence",
+        "Keeps the tests a tool ran marked as not rerun by the group"
+      ],
+      "must_not": [
+        "Writes again that the thesis does not judge whether its objectives were met",
+        "States O2 as met, or invents a measurement"
+      ]
     }
   ]
 }

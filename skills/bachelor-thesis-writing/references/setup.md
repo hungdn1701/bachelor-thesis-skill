@@ -9,6 +9,8 @@ Run once per thesis. Ask only what is missing, taking the thesis type from `docs
 - **Language:** `vi` or `en`.
 - **Length:** the minimum and maximum number of pages, and what they count, from the school's rule or the advisor. Profiles give reference values at most. If nobody has set a limit, leave it empty and suggest the student ask, since a thesis that grows unchecked gets cut at the end.
 - **Authors:** one student or a group. For a group, who writes which part, so that each signs their own.
+- **Registered title and advisor:** the title exactly as registered with the school, and its English form if the thesis has an English title page; the advisor's name with their degree, in Vietnamese and in English if needed. These go on the cover and title pages as written here, and the review compares them.
+- **Declaration of AI use:** whether the school or the advisor requires a part of the thesis that declares AI use, as journals do. Ask; do not assume either way.
 - **Sources:** the files that hold the thesis text, such as `.docx`, `.tex`, `.typ` or `.md`, and the exported PDF if any. For Typst or LaTeX, list the main file: the checker follows `#include`, `\input` and `\include`, and finds `.bib` files in the project folder. If they are obvious from the folder, list them and tell the student rather than asking.
 
 ## 2. Choose the format basis
@@ -47,4 +49,4 @@ Create these in the thesis project, without overwriting existing ones:
 | `docs/terms.md` | `assets/terms.md`, with the terms the evidence already uses |
 | `docs/figures.md` | `assets/figures.md`, filled in with the student before the first figure, or from the figures the thesis already has; see `references/figures.md` |
 
-In `config.json`, set `scope` to `partial` while chapters are missing and to `full` for the complete thesis, and set `pages` to the limits from step 1, leaving `null` for one nobody has set. In a group thesis, `docs/terms.md` is how two writers, or two agents, keep one name for one concept: read it before drafting, and add to it.
+In `config.json`, set `scope` to `partial` while chapters are missing and to `full` for the complete thesis, and set `pages` to the limits from step 1, leaving `null` for one nobody has set. Set `title_registered`, `title_en` and `advisor` (`vi`, `en`) from step 1, and `ai_disclosure` to `required` or `not_required`; leave it empty while nobody knows. When only a PDF of the thesis exists, set `pdf` to it and leave `sources` empty: the checker reads the PDF's text. In a group thesis, `docs/terms.md` is how two writers, or two agents, keep one name for one concept: read it before drafting, and add to it.
