@@ -3,13 +3,21 @@
     "chat": [
       "chắc chắn rồi", "tất nhiên rồi", "dưới đây là", "hy vọng điều này", "nếu bạn cần",
       "bạn có muốn", "là một mô hình ngôn ngữ", "code bạn đã gửi", "theo như code bạn", "như bạn yêu cầu",
-      "tài liệu bạn cung cấp", "với tư cách là một ai"
+      "tài liệu bạn cung cấp", "với tư cách là một ai", "theo xác nhận của người dùng", "do nhóm cung cấp",
+      "trao đổi bổ sung", "theo yêu cầu của nhóm"
     ],
-    "tool": ["chatgpt", "claude", "gemini", "copilot", "prompt"],
+    "tool": [
+      "chatgpt", "claude", "gemini", "copilot", "codex", "cursor ai", "cursor ide", "antigravity", "agy", "deepseek",
+      "prompt"
+    ],
+    "outsider": [
+      "quan sát được trong mã", "quan sát trong mã", "mã hiện tại", "trong mã nguồn hiện tại", "mã nguồn cho thấy",
+      "kho mã cho thấy", "theo mã nguồn", "đọc từ mã nguồn"
+    ],
     "hype": [
       "vượt trội", "đột phá", "hoàn hảo", "tuyệt vời", "cực kỳ", "vô cùng", "mạnh mẽ", "toàn diện",
       "tiên tiến nhất", "hiện đại nhất", "hàng đầu", "bước ngoặt", "cách mạng hóa", "hứa hẹn", "then chốt",
-      "không thể thiếu", "tối ưu"
+      "không thể thiếu", "tối ưu", "triệt để", "trọn vẹn", "hoàn thành 100%", "rõ rệt", "vượt qua"
     ],
     "slop": [
       "trong bối cảnh", "trong thời đại", "ngày càng phát triển mạnh mẽ", "có thể nói rằng", "không thể phủ nhận",
@@ -36,9 +44,16 @@
   "en": {
     "chat": [
       "certainly!", "of course!", "here is the", "here's the", "i hope this", "as an ai", "as a language model",
-      "you provided", "as you requested", "let me know if"
+      "you provided", "as you requested", "let me know if", "as confirmed by the user", "provided by the team",
+      "at the team's request"
     ],
-    "tool": ["chatgpt", "claude", "gemini", "copilot", "prompt"],
+    "tool": [
+      "chatgpt", "claude", "gemini", "copilot", "codex", "cursor ai", "cursor ide", "antigravity", "agy", "deepseek",
+      "prompt"
+    ],
+    "outsider": [
+      "the code shows", "as observed in the code", "the current code", "the repository shows", "according to the code"
+    ],
     "hype": [
       "outperforms", "groundbreaking", "revolutionary", "game-changing", "cutting-edge", "state-of-the-art",
       "seamless", "robust", "powerful", "comprehensive", "unparalleled", "optimal"
