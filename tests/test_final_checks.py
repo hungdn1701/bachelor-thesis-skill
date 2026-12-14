@@ -261,6 +261,12 @@ class Disclosure(unittest.TestCase):
         self.addCleanup(ws.close)
         return [f for f in ws.findings() if "khai báo" in f.message.lower()]
 
+    def test_provider_and_version_in_the_log_are_not_tools(self):
+        log = "| Ngày | Công cụ (nhà cung cấp, phiên bản) | Việc |\n|---|---|---|\n| 1/10 | Claude Code (Anthropic, Opus 5.5) | Viết test |\n"
+        ws = Workspace("# Mở đầu\n\nA\n", ai_log=log)
+        self.addCleanup(ws.close)
+        self.assertEqual(checker.log_tools(ws.root, {"ai_log": "docs/ai-log.md"}), ["Claude Code"])
+
     def test_titles_of_the_section_are_recognized(self):
         for title in ("Khai báo sử dụng công cụ trí tuệ nhân tạo", "KHAI BÁO SỬ DỤNG AI", "Declaration of AI use",
                       "Declaration of generative AI use", "AI use statement"):

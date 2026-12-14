@@ -1607,7 +1607,8 @@ def log_tools(root, config):
     for row in rows[1:]:
         if column is None or column >= len(row) or set(row[column]) <= set("-: "):
             continue
-        for name in re.split(r",|/|\+|;| và | and ", row[column]):
+        # "Claude Code (Anthropic, Opus 5.5)": the provider and version in brackets are not tools.
+        for name in re.split(r",|/|\+|;| và | and ", re.sub(r"\([^)]*\)", " ", row[column])):
             name = name.split("(")[0].strip()
             if name and not GENERIC_TOOL.match(name) and name.lower() not in [tool.lower() for tool in tools]:
                 tools.append(name)
