@@ -75,7 +75,7 @@ PARTS = tuple(
         ("Nhận xét của giảng viên / Evaluation", r"(?:phiếu )?(?:nhận xét|đánh giá)(?: của| đánh giá của)? (?:giảng viên|giáo viên|cán bộ|người) (?:hướng dẫn|phản biện)|(?:advisor|supervisor|reviewer)'?s? (?:evaluation|comments|report)"),
         ("Tóm tắt / Abstract", r"(?:tóm tắt|abstract)(?: (?:đồ án|khóa luận|tiếng việt|tiếng anh|in english|in vietnamese))?"),
         ("Lời cam đoan / Declaration", r"(?:lời )?cam đoan|declaration(?: of (?:originality|authorship))?|statement of (?:originality|authorship)"),
-        (DISCLOSURE_PART, r"(?:(?:khai báo|tuyên bố|công bố|cam kết|minh bạch)(?: về)?(?: việc)? )?(?:sử dụng|dùng)(?: các)?(?: công cụ)? (?:ai|trí tuệ nhân tạo)(?: tạo sinh)?(?: \(ai\))?|(?:declaration|disclosure|statement) (?:of|on) (?:the )?(?:use of )?(?:generative )?ai(?: tools| technologies)?|(?:generative )?ai (?:use|usage) (?:statement|declaration|disclosure)|use of (?:generative )?ai(?: tools)?"),
+        (DISCLOSURE_PART, r"(?:(?:khai báo|tuyên bố|công bố|cam kết|minh bạch)(?: về)?(?: việc)? )?(?:sử dụng|dùng)(?: các)?(?: công cụ)? (?:ai|trí tuệ nhân tạo)(?: tạo sinh)?(?: \(ai\))?|(?:declaration|disclosure|statement) (?:of|on) (?:the )?(?:use of )?(?:generative )?ai(?: tools| technologies)?(?: use)?|(?:generative )?ai (?:use|usage) (?:statement|declaration|disclosure)|use of (?:generative )?ai(?: tools)?"),
         ("Lời cảm ơn / Acknowledgements", r"lời cảm ơn|acknowledge?ments?"),
         ("Phân công / Work division", r"(?:bảng )?phân công (?:công việc|nhiệm vụ)(?: (?:của|trong) nhóm)?|work division|division of (?:work|labou?r)|member contributions?"),
         ("Mục lục / Contents", r"mục lục|(?:table of )?contents"),
@@ -1685,11 +1685,17 @@ def label_value(lines, index, rest):
     if rest and rest.strip(" :："):
         return rest.strip(" :：")
     values = []
-    for _, line in lines[index + 1 : index + 5]:
+    for _, line in lines[index + 1 : index + 9]:
         text = line.text.strip().lstrip(":：").strip()
-        if not text or FRONT_STOP.match(text) or TITLE_LABEL.match(text) or ADVISOR_LABEL.match(text):
+        if not text:
+            if values:
+                break
+            continue  # a blank line between the label and its value, as in a Markdown cover
+        if FRONT_STOP.match(text) or TITLE_LABEL.match(text) or ADVISOR_LABEL.match(text):
             break
         values.append(text)
+        if len(values) == 4:
+            break
     return " ".join(values)
 
 

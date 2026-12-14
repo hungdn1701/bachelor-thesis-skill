@@ -261,6 +261,11 @@ class Disclosure(unittest.TestCase):
         self.addCleanup(ws.close)
         return [f for f in ws.findings() if "khai báo" in f.message.lower()]
 
+    def test_titles_of_the_section_are_recognized(self):
+        for title in ("Khai báo sử dụng công cụ trí tuệ nhân tạo", "KHAI BÁO SỬ DỤNG AI", "Declaration of AI use",
+                      "Declaration of generative AI use", "AI use statement"):
+            self.assertEqual(checker.part_of(title), checker.DISCLOSURE_PART, title)
+
     def test_a_required_section_that_is_missing_is_high(self):
         findings = self.check("# Mở đầu\n\nA\n")
         self.assertEqual([f.severity for f in findings], ["high"])
@@ -312,6 +317,12 @@ class TitleAndAdvisor(unittest.TestCase):
     def test_another_title_on_the_cover_is_high(self):
         findings = self.check("Nghiên cứu học tăng cường cho đặt phòng", "TS. Trần Văn Bình")
         self.assertEqual([f.severity for f in findings], ["high"])
+
+    def test_a_title_after_a_blank_line_is_read(self):
+        text = "ĐỀ TÀI:\n\nXây dựng hệ thống đặt phòng học thông minh\n\nGiảng viên hướng dẫn: TS. Trần Văn Bình\n\n# Chương 1. Tổng quan\n\nA\n"
+        ws = Workspace(text, scope="full", config=self.CONFIG)
+        self.addCleanup(ws.close)
+        self.assertEqual([f.severity for f in ws.messages("format") if "đề tài" in f.message.lower()], ["high"])
 
     def test_another_advisor_is_high_and_a_missing_degree_is_medium(self):
         self.assertEqual([f.severity for f in self.check("Xây dựng hệ thống đặt phòng học trực tuyến", "ThS. Lê Văn Cường")], ["high"])
